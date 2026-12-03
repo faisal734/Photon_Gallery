@@ -1,25 +1,27 @@
 package com.inferno.gallery.data
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import com.inferno.gallery.R
 import java.util.Calendar
 import java.util.TimeZone
 
-enum class SearchMediaTypeFilter(val label: String) {
-    ALL("All media"),
-    PHOTOS("Photos"),
-    VIDEOS("Videos"),
-    MOTION_PHOTOS("Motion Photos"),
-    SCREENSHOTS("Screenshots"),
-    RAW("RAW"),
-    FAVORITES("Favorites")
+enum class SearchMediaTypeFilter(@param:StringRes val labelRes: Int) {
+    ALL(R.string.search_filter_all_media),
+    PHOTOS(R.string.search_filter_photos),
+    VIDEOS(R.string.search_filter_videos),
+    MOTION_PHOTOS(R.string.search_filter_motion_photos),
+    SCREENSHOTS(R.string.search_filter_screenshots),
+    RAW(R.string.search_filter_raw),
+    FAVORITES(R.string.search_filter_favorites)
 }
 
-enum class SearchDatePreset(val label: String) {
-    TODAY("Today"),
-    LAST_7_DAYS("Past 7 days"),
-    LAST_30_DAYS("Past 30 days"),
-    THIS_YEAR("This year"),
-    LAST_YEAR("Last year");
+enum class SearchDatePreset(@param:StringRes val labelRes: Int) {
+    TODAY(R.string.search_date_today),
+    LAST_7_DAYS(R.string.search_date_last_7_days),
+    LAST_30_DAYS(R.string.search_date_last_30_days),
+    THIS_YEAR(R.string.search_date_this_year),
+    LAST_YEAR(R.string.search_date_last_year);
 
     fun computeEpochSecRange(
         nowEpochSec: Long = System.currentTimeMillis() / 1000L,
@@ -63,21 +65,25 @@ enum class SearchDatePreset(val label: String) {
     }
 }
 
-enum class SearchDocumentTypeOption(val categoryKey: String, val label: String) {
-    RECEIPTS(BucketNames.DOC_RECEIPTS, "Receipts"),
-    PAYMENTS(BucketNames.DOC_PAYMENTS, "Payments"),
-    IDS(BucketNames.DOC_IDS, "IDs & Cards"),
-    NOTES(BucketNames.DOC_NOTES, "Notes"),
-    EVENTS(BucketNames.DOC_EVENTS, "Tickets & Events"),
-    BOOKS(BucketNames.DOC_BOOKS_MAGAZINES, "Books & Pages"),
-    SOCIAL(BucketNames.DOC_SOCIAL, "Social Posts")
+enum class SearchDocumentTypeOption(
+    val categoryKey: String,
+    @param:StringRes val labelRes: Int
+) {
+    RECEIPTS(BucketNames.DOC_RECEIPTS, R.string.search_doc_receipts),
+    PAYMENTS(BucketNames.DOC_PAYMENTS, R.string.search_doc_payments),
+    IDS(BucketNames.DOC_IDS, R.string.search_doc_ids),
+    NOTES(BucketNames.DOC_NOTES, R.string.search_doc_notes),
+    EVENTS(BucketNames.DOC_EVENTS, R.string.search_doc_events),
+    BOOKS(BucketNames.DOC_BOOKS_MAGAZINES, R.string.search_doc_books),
+    SOCIAL(BucketNames.DOC_SOCIAL, R.string.search_doc_social)
 }
 
 @Immutable
 data class SearchFilterState(
     val dateStartSec: Long? = null,
     val dateEndSec: Long? = null,
-    val dateLabel: String? = null,
+    val datePreset: SearchDatePreset? = null,
+    val customDateLabel: String? = null,
     val personIds: Set<Long> = emptySet(),
     val documentCategories: Set<String> = emptySet(),
     val mediaType: SearchMediaTypeFilter = SearchMediaTypeFilter.ALL,

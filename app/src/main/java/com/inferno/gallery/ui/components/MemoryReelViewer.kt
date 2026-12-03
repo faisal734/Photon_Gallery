@@ -76,6 +76,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -391,7 +392,7 @@ fun MemoryReelViewer(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(R.drawable.ic_ms_close),
-                                    contentDescription = "Close reel",
+                                    contentDescription = stringResource(R.string.memory_close_reel),
                                     tint = Color.White,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -408,7 +409,7 @@ fun MemoryReelViewer(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${group.formattedDate} • ${currentIndex + 1} of ${group.items.size}",
+                            text = stringResource(R.string.memory_index_of, group.formattedDate, currentIndex + 1, group.items.size),
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                             color = Color.White.copy(alpha = 0.80f),
                             maxLines = 1,
@@ -434,7 +435,7 @@ fun MemoryReelViewer(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_ms_grid_view),
-                                contentDescription = "View all in grid",
+                                contentDescription = stringResource(R.string.memory_view_all_grid),
                                 tint = Color.White,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -475,7 +476,7 @@ fun MemoryReelViewer(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(if (isFavorite) R.drawable.ic_ms_favorite_filled else R.drawable.ic_ms_favorite),
-                            contentDescription = "Favorite",
+                            contentDescription = stringResource(R.string.grid_favorite),
                             tint = if (isFavorite) com.inferno.gallery.ui.theme.LocalHarmonizedColors.current.favorite else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(22.dp)
                         )
@@ -493,7 +494,7 @@ fun MemoryReelViewer(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_ms_share),
-                            contentDescription = "Share",
+                            contentDescription = stringResource(R.string.detail_share),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(22.dp)
                         )
@@ -508,7 +509,7 @@ fun MemoryReelViewer(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_ms_open_in_full),
-                            contentDescription = "Open in viewer",
+                            contentDescription = stringResource(R.string.memory_open_viewer),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(22.dp)
                         )
@@ -579,7 +580,7 @@ fun MemoryReelViewer(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${group.formattedDate} • ${group.items.size} moments",
+                                text = stringResource(R.string.memory_moments, group.formattedDate, group.items.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -592,7 +593,7 @@ fun MemoryReelViewer(
                         ) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_ms_close),
-                                contentDescription = "Close grid",
+                                contentDescription = stringResource(R.string.memory_close_grid),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }

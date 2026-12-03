@@ -62,8 +62,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import android.content.res.Resources
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -141,7 +143,7 @@ internal fun resolveSectionIconAndShape(title: String): Pair<Int, Shape> {
     }
 }
 
-internal fun parseChangelog(raw: String): List<ChangelogSection> {
+internal fun parseChangelog(raw: String, resources: Resources? = null): List<ChangelogSection> {
     if (raw.isBlank()) return emptyList()
 
     val lines = raw.lines().map { it.trim() }.filter { it.isNotBlank() }
@@ -220,7 +222,7 @@ internal fun parseChangelog(raw: String): List<ChangelogSection> {
     if (features.isNotEmpty()) {
         result.add(
             ChangelogSection(
-                title = "Features & Enhancements",
+                title = resources?.getString(R.string.update_section_features) ?: "Features & Enhancements",
                 iconRes = R.drawable.ic_ms_auto_fix_high,
                 shape = OfficialM3Shapes.Clover8Leaf,
                 items = features
@@ -230,7 +232,7 @@ internal fun parseChangelog(raw: String): List<ChangelogSection> {
     if (fixes.isNotEmpty()) {
         result.add(
             ChangelogSection(
-                title = "Fixes & Improvements",
+                title = resources?.getString(R.string.update_section_fixes) ?: "Fixes & Improvements",
                 iconRes = R.drawable.ic_ms_bug_report,
                 shape = OfficialM3Shapes.Cookie7Sided,
                 items = fixes
@@ -238,7 +240,7 @@ internal fun parseChangelog(raw: String): List<ChangelogSection> {
         )
     }
     if (other.isNotEmpty()) {
-        val title = if (result.isEmpty()) "What's New" else "Other Changes"
+        val title = if (result.isEmpty()) (resources?.getString(R.string.update_section_whats_new) ?: "What's New") else (resources?.getString(R.string.update_section_other) ?: "Other Changes")
         val icon = if (result.isEmpty()) R.drawable.ic_ms_auto_fix_high else R.drawable.ic_ms_description
         val shape = if (result.isEmpty()) OfficialM3Shapes.Clover8Leaf else OfficialM3Shapes.Clover4Leaf
         result.add(ChangelogSection(title, icon, shape, other))
@@ -275,7 +277,8 @@ internal fun isIgnoredLine(line: String): Boolean {
 
 @Composable
 fun ChangelogCard(changelog: String, modifier: Modifier = Modifier) {
-    val sections = remember(changelog) { parseChangelog(changelog) }
+    val context = LocalContext.current
+    val sections = remember(changelog, context) { parseChangelog(changelog, context.resources) }
     if (sections.isEmpty() && changelog.isBlank()) return
 
     val scrollState = rememberScrollState()
@@ -339,6 +342,13 @@ fun ChangelogCard(changelog: String, modifier: Modifier = Modifier) {
                             )
                         }
 
+                        val displayTitle = when {
+                            section.title == "Features & Enhancements" -> context.getString(R.string.update_features)
+                            section.title == "Fixes & Improvements" -> context.getString(R.string.update_fixes)
+                            section.title == "What's New" -> context.getString(R.string.update_whats_new)
+                            section.title == "Other Changes" -> context.getString(R.string.update_other)
+                            else -> section.title
+                        }
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(SpacingTokens.S)
@@ -369,7 +379,7 @@ fun ChangelogCard(changelog: String, modifier: Modifier = Modifier) {
                                         }
                                     }
                                     Text(
-                                        text = section.title,
+                                        text = displayTitle,
                                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
                                     )
                                 }
@@ -528,14 +538,14 @@ fun UpdateDialog() {
                         }
                         Spacer(modifier = Modifier.height(SpacingTokens.L))
                         Text(
-                            text = "Checking for Updates…",
+                            text = stringResource(R.string.update_checking_title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(SpacingTokens.XS))
                         Text(
-                            text = "Connecting to GitHub releases",
+                            text = stringResource(R.string.update_checking_sub),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -543,7 +553,7 @@ fun UpdateDialog() {
 
                     is UpdateState.UpdateAvailable -> {
                         val info = state.info
-                        val sections = remember(info.changelog) { parseChangelog(info.changelog) }
+                        val sections = remember(info.changelog, context) { parseChangelog(info.changelog, context.resources) }
                         val changelogItems = remember(sections) { sections.flatMap { it.items } }
                         val hasChangelog = changelogItems.isNotEmpty()
 
@@ -570,7 +580,7 @@ fun UpdateDialog() {
                                     verticalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
                                     Text(
-                                        text = "Update Available",
+                                        text = stringResource(R.string.update_available),
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -629,7 +639,7 @@ fun UpdateDialog() {
                                             ) {
                                                 Icon(
                                                     imageVector = ImageVector.vectorResource(R.drawable.ic_ms_open_in_new),
-                                                    contentDescription = "Open GitHub release",
+                                                    contentDescription = stringResource(R.string.update_open_release_cd),
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                             }
@@ -655,7 +665,7 @@ fun UpdateDialog() {
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Text(
-                                        text = "What's New",
+                                        text = stringResource(R.string.update_whats_new),
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -713,7 +723,7 @@ fun UpdateDialog() {
                                     )
                                 ) {
                                     Text(
-                                        text = "Later",
+                                        text = stringResource(R.string.update_later),
                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                                     )
                                 }
@@ -739,7 +749,7 @@ fun UpdateDialog() {
                                     )
                                     Spacer(modifier = Modifier.width(SpacingTokens.XS))
                                     Text(
-                                        text = "Update Now",
+                                        text = stringResource(R.string.update_now),
                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                                     )
                                 }
@@ -787,7 +797,7 @@ fun UpdateDialog() {
                         }
                         Spacer(modifier = Modifier.height(SpacingTokens.L))
                         Text(
-                            text = "Downloading Update…",
+                            text = stringResource(R.string.update_downloading),
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -835,7 +845,7 @@ fun UpdateDialog() {
                             shape = ShapeFull
                         ) {
                             Text(
-                                text = "Cancel",
+                                text = stringResource(R.string.action_cancel),
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -860,13 +870,13 @@ fun UpdateDialog() {
                         }
                         Spacer(modifier = Modifier.height(SpacingTokens.L))
                         Text(
-                            text = "Ready to Install",
+                            text = stringResource(R.string.update_ready),
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(SpacingTokens.XS))
                         Text(
-                            text = "Download complete. Tap below to launch installer.",
+                            text = stringResource(R.string.update_ready_sub),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -885,7 +895,7 @@ fun UpdateDialog() {
                                 shape = ShapeFull
                             ) {
                                 Text(
-                                    text = "Later",
+                                    text = stringResource(R.string.update_later),
                                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                                 )
                             }
@@ -908,7 +918,7 @@ fun UpdateDialog() {
                                 )
                                 Spacer(modifier = Modifier.width(SpacingTokens.XS))
                                 Text(
-                                    text = "Install Now",
+                                    text = stringResource(R.string.update_install_now),
                                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                                 )
                             }
@@ -933,13 +943,13 @@ fun UpdateDialog() {
                         }
                         Spacer(modifier = Modifier.height(SpacingTokens.L))
                         Text(
-                            text = "You're Up to Date!",
+                            text = stringResource(R.string.update_uptodate_title),
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(SpacingTokens.XS))
                         Text(
-                            text = "Photon Gallery ${state.currentVersion} is currently the newest version available.",
+                            text = stringResource(R.string.update_uptodate_sub, state.currentVersion),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = SpacingTokens.S)
@@ -954,7 +964,7 @@ fun UpdateDialog() {
                                 .pressScale()
                         ) {
                             Text(
-                                text = "OK",
+                                text = stringResource(R.string.update_ok),
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                             )
                         }
@@ -978,7 +988,7 @@ fun UpdateDialog() {
                         }
                         Spacer(modifier = Modifier.height(SpacingTokens.L))
                         Text(
-                            text = "Update Check Failed",
+                            text = stringResource(R.string.update_failed),
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -999,7 +1009,7 @@ fun UpdateDialog() {
                                 .pressScale()
                         ) {
                             Text(
-                                text = "Dismiss",
+                                text = stringResource(R.string.update_dismiss),
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                             )
                         }

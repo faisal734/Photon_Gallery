@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,8 +52,8 @@ import kotlinx.coroutines.delay
 data class UpdateLogEntry(
     val versionName: String,
     val buildCode: Int,
-    val date: String,
-    val changes: List<String>,
+    val dateRes: Int,
+    val changesRes: List<Int>,
     val isBeta: Boolean = false
 )
 
@@ -60,130 +61,130 @@ val UpdateLogEntries = listOf(
     UpdateLogEntry(
         versionName = "4.2.0",
         buildCode = 14,
-        date = "Nov 18, 2026",
-        changes = listOf(
-            "Redesigned Photo Map with 3-stop sheet, circular pins, search, place chips & map styles (#48)",
-            "Per-feature AI indexing folder include/exclude controls & automatic index cleanup (#46)",
-            "Settings JSON backup & restore and configurable default startup tab",
-            "Upgraded Stories carousel to taller portrait cards with indicator pills (#47)",
-            "Upgraded Editorial Mosaic to pure-square Date-Grid Hero layout",
-            "Improved Smart Search noise rejection and Face Recognition clustering accuracy"
-        )
+        dateRes = R.string.update_log_4_2_0_date,
+        changesRes = listOf(
+            R.string.update_log_4_2_0_1,
+            R.string.update_log_4_2_0_2,
+            R.string.update_log_4_2_0_3,
+            R.string.update_log_4_2_0_4,
+            R.string.update_log_4_2_0_5,
+            R.string.update_log_4_2_0_6
+        ),
     ),
     UpdateLogEntry(
         versionName = "4.1.0",
         buildCode = 13,
-        date = "Nov 17, 2026",
-        changes = listOf(
-            "App Lock with Fingerprint / Biometrics and 4-digit PIN protection (#42)",
-            "Persistent Private Space storage (.PhotonPrivateSpace) across data resets & reinstalls",
-            "Private Space timeline pinch-to-zoom, date headers, drag-to-select & paging viewer",
-            "Redesigned smooth ambient viewer blur background (#45) and Mosaic hero transitions",
-            "Fixed viewer horizontal swipe stalling on first photo in Photos & Albums (#44)",
-            "Unified Settings category navigation, predictive back, and Layered Tool Pills"
-        )
+        dateRes = R.string.update_log_4_1_0_date,
+        changesRes = listOf(
+            R.string.update_log_4_1_0_1,
+            R.string.update_log_4_1_0_2,
+            R.string.update_log_4_1_0_3,
+            R.string.update_log_4_1_0_4,
+            R.string.update_log_4_1_0_5,
+            R.string.update_log_4_1_0_6
+        ),
     ),
     UpdateLogEntry(
         versionName = "4.0.0",
         buildCode = 12,
-        date = "Nov 16, 2026",
-        changes = listOf(
-            "Dedicated Collections tab with People, Places, Documents, and Utilities",
-            "Customizable viewer & multi-select toolbars with layered concentric pills",
-            "Day, Month, and Year timeline grouping, Pinned Albums shelf, and album deletion",
-            "Ultra HDR display, Motion Photos & frame extraction, and in-vault Private Space viewer",
-            "Collage & Stitch Studio presets, frames, backdrops, and pitch-black studio theme",
-            "Smart Search upgraded to MobileCLIP2-S2 with Spanish & Italian translations"
-        )
+        dateRes = R.string.update_log_4_0_0_date,
+        changesRes = listOf(
+            R.string.update_log_4_0_0_1,
+            R.string.update_log_4_0_0_2,
+            R.string.update_log_4_0_0_3,
+            R.string.update_log_4_0_0_4,
+            R.string.update_log_4_0_0_5,
+            R.string.update_log_4_0_0_6
+        ),
     ),
     UpdateLogEntry(
         versionName = "3.0.0",
         buildCode = 11,
-        date = "Oct 31, 2026",
-        changes = listOf(
-            "Offline People & Face Grouping with automatic clustering and merge suggestions",
-            "Documents smart classification hub across 7 document categories",
-            "Photo Editor markup paint, blur redaction, text annotations, and crop overhaul",
-            "Byte-level EXIF/XMP/IPTC metadata sanitization and orientation normalization",
-            "Viewer filmstrip pinch-to-overview gesture and adaptive themed icon"
-        )
+        dateRes = R.string.update_log_3_0_0_date,
+        changesRes = listOf(
+            R.string.update_log_3_0_0_1,
+            R.string.update_log_3_0_0_2,
+            R.string.update_log_3_0_0_3,
+            R.string.update_log_3_0_0_4,
+            R.string.update_log_3_0_0_5
+        ),
     ),
     UpdateLogEntry(
         versionName = "2.1.3",
         buildCode = 10,
-        date = "Oct 23, 2026",
-        changes = listOf(
-            "Google Lens visual search button in the viewer action dock",
-            "Direct share entrypoint for Google Lens",
-            "Standardized album section header accent bar and layout",
-            "Release build signing guard for CI"
-        )
+        dateRes = R.string.update_log_2_1_3_date,
+        changesRes = listOf(
+            R.string.update_log_2_1_3_1,
+            R.string.update_log_2_1_3_2,
+            R.string.update_log_2_1_3_3,
+            R.string.update_log_2_1_3_4
+        ),
     ),
     UpdateLogEntry(
         versionName = "2.1.2",
         buildCode = 9,
-        date = "Oct 22, 2026",
-        changes = listOf(
-            "Optional Videos tab in the navigation dock",
-            "Smart capture-mode filters: Night, Portrait, Macro, Time-lapse, Panorama & Spheres",
-            "Redesigned viewer toolbars and video playback controls",
-            "Photo spheres differentiated from panoramas via XMP metadata"
-        )
+        dateRes = R.string.update_log_2_1_2_date,
+        changesRes = listOf(
+            R.string.update_log_2_1_2_1,
+            R.string.update_log_2_1_2_2,
+            R.string.update_log_2_1_2_3,
+            R.string.update_log_2_1_2_4
+        ),
     ),
     UpdateLogEntry(
         versionName = "2.1.1",
         buildCode = 8,
-        date = "Oct 22, 2026",
-        changes = listOf(
-            "Refined the in-app update card and delivery flow"
-        )
+        dateRes = R.string.update_log_2_1_1_date,
+        changesRes = listOf(
+            R.string.update_log_2_1_1_1
+        ),
     ),
     UpdateLogEntry(
         versionName = "2.1.0",
         buildCode = 7,
-        date = "Oct 22, 2026",
-        changes = listOf(
-            "Editorial Mosaic layout for the photo feed",
-            "Unified MediaStore favorites across the gallery",
-            "Modernized update dialog with expressive shapes and wavy progress",
-            "Dynamic wallpaper color enabled by default, with update onboarding"
-        )
+        dateRes = R.string.update_log_2_1_0_date,
+        changesRes = listOf(
+            R.string.update_log_2_1_0_1,
+            R.string.update_log_2_1_0_2,
+            R.string.update_log_2_1_0_3,
+            R.string.update_log_2_1_0_4
+        ),
     ),
     UpdateLogEntry(
         versionName = "2.0.0",
         buildCode = 6,
-        date = "Oct 22, 2026",
-        changes = listOf(
-            "Full Material 3 Expressive design overhaul",
-            "Deep zoom up to 25X in the viewer",
-            "Memories reel fixes and smart fallback highlights",
-            "Major performance optimizations across the grid"
-        )
+        dateRes = R.string.update_log_2_0_0_date,
+        changesRes = listOf(
+            R.string.update_log_2_0_0_1,
+            R.string.update_log_2_0_0_2,
+            R.string.update_log_2_0_0_3,
+            R.string.update_log_2_0_0_4
+        ),
     ),
     UpdateLogEntry(
         versionName = "1.0.1",
         buildCode = 2,
-        date = "Aug 21, 2026",
-        isBeta = true,
-        changes = listOf(
-            "Scroll position preserved when returning from the viewer",
-            "Room schema migration and database stability fixes",
-            "Exact MIME types and permissions for media sharing",
-            "Feed top bar and grid typography polish"
-        )
+        dateRes = R.string.update_log_1_0_1_date,
+        changesRes = listOf(
+            R.string.update_log_1_0_1_1,
+            R.string.update_log_1_0_1_2,
+            R.string.update_log_1_0_1_3,
+            R.string.update_log_1_0_1_4
+        ),
+        isBeta = true
     ),
     UpdateLogEntry(
         versionName = "1.0.0",
         buildCode = 1,
-        date = "Aug 19, 2026",
-        isBeta = true,
-        changes = listOf(
-            "First public beta: photos, albums, search, and full image editor",
-            "Collage, stitch, and duplicate cleaner tools",
-            "Private Space vault with biometric lock",
-            "Photo map with automatic places clustering"
-        )
-    )
+        dateRes = R.string.update_log_1_0_0_date,
+        changesRes = listOf(
+            R.string.update_log_1_0_0_1,
+            R.string.update_log_1_0_0_2,
+            R.string.update_log_1_0_0_3,
+            R.string.update_log_1_0_0_4
+        ),
+        isBeta = true
+    ),
 )
 
 // ── Update Log Timeline Screen ─────────────────────────────────────────────────
@@ -250,13 +251,13 @@ fun UpdateLogContent(
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
                             Text(
-                                text = "Update Log",
+                                text = stringResource(R.string.update_log_title),
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Every Photon Gallery release, newest first",
+                                text = stringResource(R.string.update_log_subtitle),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -271,7 +272,7 @@ fun UpdateLogContent(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ) {
                         Text(
-                            text = "Installed v${BuildConfig.VERSION_NAME} • Build ${BuildConfig.VERSION_CODE}",
+                            text = stringResource(R.string.update_log_installed, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
@@ -300,7 +301,7 @@ fun UpdateLogContent(
         }
 
         Text(
-            text = "${installedEntries.size} releases shipped since Aug 2026",
+            text = stringResource(R.string.update_log_releases, installedEntries.size),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             modifier = Modifier
@@ -397,7 +398,7 @@ private fun UpdateLogTimelineItem(
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ) {
                             Text(
-                                text = "Build ${entry.buildCode}",
+                                text = stringResource(R.string.update_log_build, entry.buildCode),
                                 style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
@@ -410,7 +411,7 @@ private fun UpdateLogTimelineItem(
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                             ) {
                                 Text(
-                                    text = "LATEST",
+                                    text = stringResource(R.string.update_log_latest),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
@@ -422,7 +423,7 @@ private fun UpdateLogTimelineItem(
                                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                             ) {
                                 Text(
-                                    text = "BETA",
+                                    text = stringResource(R.string.update_log_beta),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
@@ -442,14 +443,14 @@ private fun UpdateLogTimelineItem(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = entry.date,
+                            text = stringResource(entry.dateRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
                     // Changelog bullets
-                    entry.changes.forEach { change ->
+                    entry.changesRes.forEach { changeRes ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -464,7 +465,7 @@ private fun UpdateLogTimelineItem(
                                     )
                             )
                             Text(
-                                text = change,
+                                text = stringResource(changeRes),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -563,7 +564,7 @@ private fun PendingUpdateTimelineItem(
                             contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                         ) {
                             Text(
-                                text = "AVAILABLE",
+                                text = stringResource(R.string.update_log_available),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
@@ -581,7 +582,7 @@ private fun PendingUpdateTimelineItem(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "Ready to install — update from Check for Updates",
+                            text = stringResource(R.string.update_log_ready_install),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -599,7 +600,7 @@ private fun PendingUpdateTimelineItem(
                                     .background(MaterialTheme.colorScheme.tertiary)
                             )
                             Text(
-                                text = change,
+                                text = stringResource(changeRes),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

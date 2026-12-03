@@ -1,6 +1,7 @@
 package com.inferno.gallery.data
 
 import android.content.Context
+import com.inferno.gallery.R
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -305,9 +306,9 @@ class VaultAuthManager {
      */
     fun authenticateWithBiometrics(
         activity: FragmentActivity,
-        title: String = "Private Space",
-        subtitle: String = "Authenticate to access hidden photos",
-        negativeButtonText: String = "Use PIN",
+        title: String = activity.getString(R.string.vault_private_space),
+        subtitle: String = activity.getString(R.string.vault_auth_subtitle),
+        negativeButtonText: String = activity.getString(R.string.vault_use_pin),
         unlockSession: Boolean = true,
         onSuccess: () -> Unit = {},
         onNegativeButton: () -> Unit = {},
@@ -380,9 +381,9 @@ class VaultAuthManager {
 
     fun authenticate(
         activity: FragmentActivity,
-        title: String = "Private Space",
-        subtitle: String = "Authenticate to access hidden photos",
-        negativeButtonText: String = "Use PIN",
+        title: String = activity.getString(R.string.vault_private_space),
+        subtitle: String = activity.getString(R.string.vault_auth_subtitle),
+        negativeButtonText: String = activity.getString(R.string.vault_use_pin),
         unlockSession: Boolean = true,
         onSuccess: () -> Unit = {},
         onNegativeButton: () -> Unit = {},
@@ -413,17 +414,17 @@ class VaultAuthManager {
         if (!isPinConfigured(activity)) {
             android.widget.Toast.makeText(
                 activity,
-                "Set up your Private Space PIN first in Collections → Private Space",
+                activity.getString(R.string.vault_setup_pin_first),
                 android.widget.Toast.LENGTH_LONG
             ).show()
             return
         }
-        val countLabel = "$itemCount item${if (itemCount != 1) "s" else ""}"
         authenticateWithBiometrics(
             activity = activity,
-            title = "Move to Private Space",
-            subtitle = "Authenticate to move $countLabel to Private Space",
-            negativeButtonText = "Use PIN",
+            title = activity.getString(R.string.vault_move_title),
+            subtitle = if (itemCount == 1) activity.getString(R.string.vault_move_sub_one, itemCount)
+                       else activity.getString(R.string.vault_move_sub_many, itemCount),
+            negativeButtonText = activity.getString(R.string.vault_use_pin),
             unlockSession = false,
             onSuccess = onAuthenticated,
             onNegativeButton = { onRequirePinDialog(onAuthenticated) },

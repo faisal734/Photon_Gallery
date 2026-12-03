@@ -3,16 +3,18 @@ package com.inferno.gallery.ui.editor.markup
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.annotation.StringRes
 import androidx.compose.ui.text.style.TextAlign
+import com.inferno.gallery.R
 import kotlin.math.sqrt
 
-enum class MarkupTool(val label: String) {
-    PEN("Pen"),
-    HIGHLIGHTER("Highlighter"),
-    ARROW("Arrow"),
-    ERASER("Eraser"),
-    TEXT("Text"),
-    REDACT("Redact")
+enum class MarkupTool(@param:StringRes val labelRes: Int) {
+    PEN(R.string.editor_markup_pen),
+    HIGHLIGHTER(R.string.editor_markup_highlighter),
+    ARROW(R.string.editor_markup_arrow),
+    ERASER(R.string.editor_markup_eraser),
+    TEXT(R.string.editor_markup_text),
+    REDACT(R.string.editor_markup_redact)
 }
 
 enum class RedactMode {

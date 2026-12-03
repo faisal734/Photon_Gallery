@@ -415,7 +415,7 @@ fun VideoTrimmerScreen(
             }.onFailure { err ->
                 Toast.makeText(
                     context,
-                    "${resources.getString(R.string.video_trim_failed)}: ${err.localizedMessage ?: "error"}",
+                    "${resources.getString(R.string.video_trim_failed)}: ${err.localizedMessage ?: resources.getString(R.string.video_error_unknown)}",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -491,16 +491,21 @@ fun VideoTrimmerScreen(
     )
 
     // Summary badges for active edits (shown in viewport pill & save sheet)
+    val selectedResolutionLabel = stringResource(selectedResolution.labelRes)
+    val flipHLabel = stringResource(R.string.video_trim_flip_h)
+    val flipVLabel = stringResource(R.string.video_trim_flip_v)
+    val mutedLabel = stringResource(R.string.video_trim_muted)
     val activeEditSummary = remember(
-        playbackSpeed, rotationDegreesCw, flipHorizontal, flipVertical, targetResolution, selectedResolution, muteAudio
+        playbackSpeed, rotationDegreesCw, flipHorizontal, flipVertical, targetResolution,
+        selectedResolutionLabel, muteAudio, flipHLabel, flipVLabel, mutedLabel
     ) {
         buildList {
             if (abs(playbackSpeed - 1.0f) > 0.01f) add(VideoTrimMath.formatSpeedLabel(playbackSpeed))
             if (rotationDegreesCw != 0) add("${rotationDegreesCw}°")
-            if (flipHorizontal) add("Flip H")
-            if (flipVertical) add("Flip V")
-            if (targetResolution != null) add(selectedResolution.label)
-            if (muteAudio) add("Muted")
+            if (flipHorizontal) add(flipHLabel)
+            if (flipVertical) add(flipVLabel)
+            if (targetResolution != null) add(selectedResolutionLabel)
+            if (muteAudio) add(mutedLabel)
         }
     }
 
@@ -748,7 +753,7 @@ fun VideoTrimmerScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_ms_play_arrow),
-                                contentDescription = "Play",
+                                contentDescription = stringResource(R.string.video_play),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(30.dp)
                             )
@@ -891,7 +896,7 @@ fun VideoTrimmerScreen(
                                             imageVector = ImageVector.vectorResource(
                                                 if (isPlaying) R.drawable.ic_ms_pause else R.drawable.ic_ms_play_arrow
                                             ),
-                                            contentDescription = if (isPlaying) "Pause" else "Play"
+                                            contentDescription = if (isPlaying) stringResource(R.string.video_pause) else stringResource(R.string.video_play)
                                         )
                                     }
 
@@ -940,7 +945,7 @@ fun VideoTrimmerScreen(
                                             imageVector = ImageVector.vectorResource(
                                                 if (muteAudio) R.drawable.ic_ms_volume_off else R.drawable.ic_ms_volume_up
                                             ),
-                                            contentDescription = if (muteAudio) "Audio muted" else "Audio on",
+                                            contentDescription = if (muteAudio) stringResource(R.string.video_audio_muted) else stringResource(R.string.video_trim_audio_on),
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
@@ -1025,11 +1030,7 @@ fun VideoTrimmerScreen(
                                         val supported = VideoTrimMath.canApplyResolution(sourceWidth, sourceHeight, preset)
                                         val selected = selectedResolution == preset
                                         SelectableToolPill(
-                                            label = if (preset == VideoExportResolution.ORIGINAL) {
-                                                stringResource(R.string.video_trim_original_quality)
-                                            } else {
-                                                preset.label
-                                            },
+                                            label = stringResource(preset.labelRes),
                                             selected = selected,
                                             enabled = supported && durationMs > 0L,
                                             modifier = Modifier.weight(1f),
@@ -1191,12 +1192,12 @@ fun VideoTrimmerScreen(
                     )
                     val exportMeta = buildList {
                         add(VideoTrimMath.formatTrimTime(outputDurationMs))
-                        if (targetResolution != null) add(selectedResolution.label)
+                        if (targetResolution != null) add(selectedResolutionLabel)
                         if (isSpeedChanged) add(VideoTrimMath.formatSpeedLabel(playbackSpeed))
                         if (rotationDegreesCw != 0) add("${rotationDegreesCw}°")
-                        if (flipHorizontal) add("Flip H")
-                        if (flipVertical) add("Flip V")
-                        if (muteAudio) add("Muted")
+                        if (flipHorizontal) add(flipHLabel)
+                        if (flipVertical) add(flipVLabel)
+                        if (muteAudio) add(mutedLabel)
                         if (estimatedSizeBytes > 0L) add("~${Formatter.formatShortFileSize(context, estimatedSizeBytes)}")
                     }.joinToString(" · ")
                     Text(

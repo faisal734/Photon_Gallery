@@ -112,7 +112,7 @@ fun AllAlbumsScreen(
                         horizontalArrangement = Arrangement.spacedBy(SpacingTokens.S)
                     ) {
                         Text(
-                            text = "All Albums",
+                            text = stringResource(R.string.all_albums_title),
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                         )
                         if (allDisplayAlbums.isNotEmpty()) {
@@ -140,7 +140,7 @@ fun AllAlbumsScreen(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_ms_arrow_back),
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.action_back),
                             modifier = Modifier.size(IconSizeTokens.L)
                         )
                     }
@@ -204,7 +204,7 @@ fun AllAlbumsScreen(
                     ) { bucket ->
                 val isPinned = bucket.bucketName in userPinnedNames
                 val displayBucketName = when (bucket.bucketName) {
-                    "Screenrecordings", "Screenrecords", "ScreenRecord" -> "Screen recordings"
+                    "Screenrecordings", "Screenrecords", "ScreenRecord" -> stringResource(R.string.album_screen_recordings)
                     else -> bucket.bucketName
                 }
                 val albumShape = remember(customShapes, bucket.bucketName) {
@@ -251,7 +251,7 @@ fun AllAlbumsScreen(
                         if (bucket.bucketName != "All") {
                             val isUserPinned = bucket.bucketName in userPinnedNames
                             DropdownMenuItem(
-                                text = { Text(if (isUserPinned) "Unpin Album" else "Pin Album", style = MaterialTheme.typography.bodyMedium) },
+                                text = { Text(if (isUserPinned) stringResource(R.string.album_unpin) else stringResource(R.string.album_pin), style = MaterialTheme.typography.bodyMedium) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = ImageVector.vectorResource(if (isUserPinned) R.drawable.ic_ms_pin_off else R.drawable.ic_ms_pin),
@@ -263,7 +263,7 @@ fun AllAlbumsScreen(
                                     showPinMenu = false
                                     galleryViewModel.togglePinAlbum(bucket.bucketName) { success ->
                                         if (!success) {
-                                            Toast.makeText(context, "Maximum 15 albums can be pinned", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.getString(R.string.album_max_pinned), Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }

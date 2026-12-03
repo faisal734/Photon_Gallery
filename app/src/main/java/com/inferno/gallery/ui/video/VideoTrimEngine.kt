@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.annotation.OptIn
+import androidx.annotation.StringRes
 import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.audio.AudioProcessor
@@ -23,6 +24,7 @@ import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
+import com.inferno.gallery.R
 import com.inferno.gallery.data.MediaSyncEngine
 import com.inferno.gallery.ui.utils.ImageCacheEvictor
 import kotlinx.coroutines.CancellationException
@@ -43,24 +45,24 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 enum class FrameExportFormat(
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val extension: String,
     val mimeType: String,
     val compressFormat: Bitmap.CompressFormat,
     val quality: Int
 ) {
-    JPEG("JPEG", "jpg", "image/jpeg", Bitmap.CompressFormat.JPEG, 100),
-    PNG("PNG", "png", "image/png", Bitmap.CompressFormat.PNG, 100)
+    JPEG(R.string.format_jpeg, "jpg", "image/jpeg", Bitmap.CompressFormat.JPEG, 100),
+    PNG(R.string.format_png, "png", "image/png", Bitmap.CompressFormat.PNG, 100)
 }
 
 enum class VideoExportResolution(
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val maxShortSide: Int?
 ) {
-    ORIGINAL("Original", null),
-    P1080("1080p", 1080),
-    P720("720p", 720),
-    P480("480p", 480)
+    ORIGINAL(R.string.video_resolution_original, null),
+    P1080(R.string.video_resolution_1080p, 1080),
+    P720(R.string.video_resolution_720p, 720),
+    P480(R.string.video_resolution_480p, 480)
 }
 
 /**
@@ -307,7 +309,7 @@ object VideoFrameExportHelper {
                 try {
                     retriever.release()
                 } catch (_: Throwable) {}
-            } ?: throw IllegalStateException("Could not decode frame at ${positionMs}ms")
+            } ?: throw IllegalStateException(context.getString(com.inferno.gallery.R.string.video_error_decode_frame, positionMs))
 
             try {
                 val nowMs = System.currentTimeMillis()
@@ -324,13 +326,13 @@ object VideoFrameExportHelper {
                 val insertUri = context.contentResolver.insert(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                     contentValues
-                ) ?: throw IllegalStateException("MediaStore insert failed")
+                ) ?: throw IllegalStateException(context.getString(com.inferno.gallery.R.string.video_error_mediastore_insert))
 
                 val outputStream = context.contentResolver.openOutputStream(insertUri)
-                    ?: throw IllegalStateException("Failed to open output stream for $insertUri")
+                    ?: throw IllegalStateException(context.getString(com.inferno.gallery.R.string.video_error_open_output, insertUri.toString()))
                 outputStream.use { out ->
                     if (!fullBitmap.compress(format.compressFormat, format.quality, out)) {
-                        throw IllegalStateException("Bitmap compression failed")
+                        throw IllegalStateException(context.getString(com.inferno.gallery.R.string.video_error_compress))
                     }
                 }
 
@@ -375,7 +377,7 @@ object VideoFrameExportHelper {
                 try {
                     retriever.release()
                 } catch (_: Throwable) {}
-            } ?: throw IllegalStateException("Could not decode frame at ${positionMs}ms")
+            } ?: throw IllegalStateException(context.getString(com.inferno.gallery.R.string.video_error_decode_frame, positionMs))
 
             try {
                 val shareDir = File(context.cacheDir, "shared_images").also { it.mkdirs() }
@@ -391,7 +393,7 @@ object VideoFrameExportHelper {
                 val outFile = File(shareDir, "frame_${System.currentTimeMillis()}.${format.extension}")
                 FileOutputStream(outFile).use { out ->
                     if (!fullBitmap.compress(format.compressFormat, format.quality, out)) {
-                        throw IllegalStateException("Bitmap compression failed")
+                        throw IllegalStateException(context.getString(com.inferno.gallery.R.string.video_error_compress))
                     }
                 }
                 outFile
@@ -709,7 +711,7 @@ object VideoTrimEngine {
         trimmedDurationMs: Long
     ): Uri {
         if (!tempFile.exists() || tempFile.length() == 0L) {
-            throw IllegalStateException("Trimmed output file is empty")
+            throw IllegalStateException(context.getString(com.inferno.gallery.R.string.video_error_trim_empty))
         }
 
         if (overwrite) {
@@ -721,7 +723,7 @@ object VideoTrimEngine {
                 } catch (_: Exception) {
                     context.contentResolver.openOutputStream(sourceUri, "w")
                 }
-            } ?: throw IllegalStateException("Cannot open destination for overwrite: $sourceUri")
+            } ?: throw IllegalStateException(context.getString(com.inferno.gallery.R.string.video_error_open_destination, sourceUri.toString()))
 
             outStream.use { out ->
                 FileInputStream(tempFile).use { input ->
@@ -760,10 +762,10 @@ object VideoTrimEngine {
             val destUri = context.contentResolver.insert(
                 MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                 values
-            ) ?: throw IllegalStateException("MediaStore video insert failed")
+            ) ?: throw IllegalStateException(context.getString(com.inferno.gallery.R.string.video_error_video_insert))
 
             val outStream = context.contentResolver.openOutputStream(destUri)
-                ?: throw IllegalStateException("Cannot open output stream for $destUri")
+                ?: throw IllegalStateException(context.getString(com.inferno.gallery.R.string.video_error_open_output, destUri.toString()))
             outStream.use { out ->
                 FileInputStream(tempFile).use { input ->
                     input.copyTo(out, bufferSize = 64 * 1024)

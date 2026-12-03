@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -112,7 +113,7 @@ fun PhotonPaletteCard(
             if (isSelected) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_ms_check_circle),
-                    contentDescription = "Selected",
+                    contentDescription = stringResource(R.string.grid_selected),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
@@ -184,14 +185,18 @@ fun PhotonPaletteGrid(
                     previewScheme.tertiary,
                     previewScheme.surfaceContainerHighest
                 )
-                val formattedName = remember(style) {
-                    style.name.replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
+                val formattedName = when (style) {
+                    PaletteStyle.TonalSpot -> stringResource(R.string.theme_style_name_tonal_spot)
+                    PaletteStyle.Vibrant -> stringResource(R.string.theme_style_name_vibrant)
+                    PaletteStyle.Neutral -> stringResource(R.string.theme_style_name_neutral)
+                    PaletteStyle.Monochrome -> stringResource(R.string.theme_style_name_monochrome)
+                    else -> style.name.replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
                 }
                 val subtitle = when (style) {
-                    PaletteStyle.TonalSpot -> "Balanced harmony"
-                    PaletteStyle.Vibrant -> "High saturation"
-                    PaletteStyle.Neutral -> "Calm and muted"
-                    PaletteStyle.Monochrome -> "Pure greyscale"
+                    PaletteStyle.TonalSpot -> stringResource(R.string.theme_style_sub_tonal_spot)
+                    PaletteStyle.Vibrant -> stringResource(R.string.theme_style_sub_vibrant)
+                    PaletteStyle.Neutral -> stringResource(R.string.theme_style_sub_neutral)
+                    PaletteStyle.Monochrome -> stringResource(R.string.theme_style_sub_monochrome)
                     else -> ""
                 }
                 val isSelected = currentStyle.equals(style.name, ignoreCase = true)
@@ -223,14 +228,18 @@ fun PhotonPaletteGrid(
                             previewScheme.tertiary,
                             previewScheme.surfaceContainerHighest
                         )
-                        val formattedName = remember(style) {
-                            style.name.replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
+                        val formattedName = when (style) {
+                            PaletteStyle.TonalSpot -> stringResource(R.string.theme_style_name_tonal_spot)
+                            PaletteStyle.Vibrant -> stringResource(R.string.theme_style_name_vibrant)
+                            PaletteStyle.Neutral -> stringResource(R.string.theme_style_name_neutral)
+                            PaletteStyle.Monochrome -> stringResource(R.string.theme_style_name_monochrome)
+                            else -> style.name.replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
                         }
                         val subtitle = when (style) {
-                            PaletteStyle.TonalSpot -> "Balanced harmony"
-                            PaletteStyle.Vibrant -> "High saturation"
-                            PaletteStyle.Neutral -> "Calm and muted"
-                            PaletteStyle.Monochrome -> "Pure greyscale"
+                            PaletteStyle.TonalSpot -> stringResource(R.string.theme_style_sub_tonal_spot)
+                            PaletteStyle.Vibrant -> stringResource(R.string.theme_style_sub_vibrant)
+                            PaletteStyle.Neutral -> stringResource(R.string.theme_style_sub_neutral)
+                            PaletteStyle.Monochrome -> stringResource(R.string.theme_style_sub_monochrome)
                             else -> ""
                         }
                         val isSelected = currentStyle.equals(style.name, ignoreCase = true)
@@ -455,7 +464,7 @@ fun PhotonCustomColorSection(
         }
 
         Text(
-            text = "HSL Seed • Material 3 generates themes using Hue & Chroma (Tones are contrast-standardized)",
+            text = stringResource(R.string.theme_hsl_seed),
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             textAlign = TextAlign.Center,
@@ -463,7 +472,7 @@ fun PhotonCustomColorSection(
         )
 
         PhotonColorSlider(
-            label = "Hue",
+            label = stringResource(R.string.theme_hue),
             value = localHue,
             onValueChange = {
                 localHue = it
@@ -477,7 +486,7 @@ fun PhotonCustomColorSection(
         )
 
         PhotonColorSlider(
-            label = "Saturation",
+            label = stringResource(R.string.theme_saturation),
             value = localSaturation,
             onValueChange = {
                 localSaturation = it
@@ -491,7 +500,7 @@ fun PhotonCustomColorSection(
         )
 
         PhotonColorSlider(
-            label = "Lightness",
+            label = stringResource(R.string.theme_lightness),
             value = localLightness,
             onValueChange = {
                 localLightness = it

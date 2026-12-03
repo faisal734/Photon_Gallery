@@ -68,6 +68,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import com.inferno.gallery.R
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -88,19 +90,21 @@ fun CrashScreen(
     onRestartApp: () -> Unit,
     onCopyLog: () -> Unit
 ) {
+    val context = LocalContext.current
+
     // ── Parse crash summary from report ──
     val exceptionType = remember(crashReport) {
         crashReport.lines()
             .firstOrNull { it.trimStart().startsWith("Type") }
             ?.substringAfter(": ")
             ?.substringAfterLast(".")
-            ?: "Unknown Error"
+            ?: context.getString(R.string.crash_unknown_error)
     }
     val exceptionMessage = remember(crashReport) {
         crashReport.lines()
             .firstOrNull { it.trimStart().startsWith("Message") }
             ?.substringAfter(": ")
-            ?: "An unexpected error occurred"
+            ?: context.getString(R.string.crash_unexpected_error)
     }
 
     var showFullLog by remember { mutableStateOf(false) }
@@ -215,7 +219,7 @@ fun CrashScreen(
 
             // ── Title ──
             Text(
-                text = "Something Went Wrong",
+                text = stringResource(R.string.crash_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-0.5).sp
@@ -227,7 +231,7 @@ fun CrashScreen(
             Spacer(Modifier.height(8.dp))
 
             Text(
-                text = "The app encountered an unexpected error and had to stop.",
+                text = stringResource(R.string.crash_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -318,7 +322,7 @@ fun CrashScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = if (showFullLog) "Hide Crash Log" else "View Full Crash Log",
+                                text = if (showFullLog) stringResource(R.string.crash_hide_log) else stringResource(R.string.crash_view_log),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
@@ -355,7 +359,7 @@ fun CrashScreen(
                                 ) {
                                     Icon(
                                         ImageVector.vectorResource(R.drawable.ic_ms_content_copy),
-                                        contentDescription = "Copy log",
+                                        contentDescription = stringResource(R.string.crash_copy_log_cd),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -413,7 +417,7 @@ fun CrashScreen(
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "Restart App",
+                    stringResource(R.string.crash_restart),
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )
@@ -436,7 +440,7 @@ fun CrashScreen(
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "Create Issue on GitHub",
+                    stringResource(R.string.crash_create_issue),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 )
@@ -459,7 +463,7 @@ fun CrashScreen(
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "Share Crash Log",
+                    stringResource(R.string.crash_share),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 )
@@ -469,7 +473,7 @@ fun CrashScreen(
 
             // Footer
             Text(
-                text = "If this keeps happening, please report it so we can fix it.",
+                text = stringResource(R.string.crash_footer),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 textAlign = TextAlign.Center,

@@ -63,7 +63,8 @@ class NativeTimelineRepository(
     private val database: GalleryDatabase? = null,
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val uriResolver: (String) -> Uri = { Uri.parse(it) }
+    private val uriResolver: (String) -> Uri = { Uri.parse(it) },
+    private val context: Context? = null
 ) {
     constructor(
         context: Context,
@@ -74,7 +75,8 @@ class NativeTimelineRepository(
         database = DatabaseProvider.getDatabase(context),
         scope = scope,
         ioDispatcher = ioDispatcher,
-        uriResolver = uriResolver
+        uriResolver = uriResolver,
+        context = context
     )
 
     private val _currentBucket = MutableStateFlow<String?>(null)
@@ -395,7 +397,7 @@ class NativeTimelineRepository(
                             lastHeaderTitle
                         } else {
                             lastDate = dateForHeader
-                            GalleryViewModel.formatGroupHeader(dateForHeader, groupBy)
+                            GalleryViewModel.formatGroupHeader(dateForHeader, groupBy, context)
                         }
 
                         if (title != lastHeaderTitle) {
@@ -482,7 +484,8 @@ class NativeTimelineRepository(
             sortOrder: SortOrder = SortOrder.NewToOld,
             viewMode: ViewMode = ViewMode.Grouped,
             uriResolver: (String) -> Uri = { Uri.parse(it) },
-            groupBy: TimelineGroupBy = TimelineGroupBy.Day
+            groupBy: TimelineGroupBy = TimelineGroupBy.Day,
+            context: Context? = null
         ): List<NativeTimelineItem> {
             if (stubs.isEmpty()) return emptyList()
 
@@ -509,7 +512,7 @@ class NativeTimelineRepository(
                         lastHeaderTitle
                     } else {
                         lastDate = dateForHeader
-                        GalleryViewModel.formatGroupHeader(dateForHeader, groupBy)
+                        GalleryViewModel.formatGroupHeader(dateForHeader, groupBy, context)
                     }
 
                     if (title != lastHeaderTitle) {

@@ -1,26 +1,28 @@
 package com.inferno.gallery.ui.editor.model
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.geometry.Rect
+import com.inferno.gallery.R
 
 /**
  * Aspect ratio options for photo crop tool:
  * 11 options in canonical order: Freeform, Original, Square, 5:4, 4:3, 3:2, 16:9, 4:5, 3:4, 2:3, 9:16.
  */
 enum class AspectRatioOption(
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val ratio: Float?
 ) {
-    FREEFORM("Freeform", null),
-    ORIGINAL("Original", -1f),
-    SQUARE("Square", 1f),
-    RATIO_5_4("5:4", 5f / 4f),
-    RATIO_4_3("4:3", 4f / 3f),
-    RATIO_3_2("3:2", 3f / 2f),
-    RATIO_16_9("16:9", 16f / 9f),
-    RATIO_4_5("4:5", 4f / 5f),
-    RATIO_3_4("3:4", 3f / 4f),
-    RATIO_2_3("2:3", 2f / 3f),
-    RATIO_9_16("9:16", 9f / 16f);
+    FREEFORM(R.string.aspect_ratio_freeform, null),
+    ORIGINAL(R.string.aspect_ratio_original, -1f),
+    SQUARE(R.string.aspect_ratio_square, 1f),
+    RATIO_5_4(R.string.aspect_ratio_5_4, 5f / 4f),
+    RATIO_4_3(R.string.aspect_ratio_4_3, 4f / 3f),
+    RATIO_3_2(R.string.aspect_ratio_3_2, 3f / 2f),
+    RATIO_16_9(R.string.aspect_ratio_16_9, 16f / 9f),
+    RATIO_4_5(R.string.aspect_ratio_4_5, 4f / 5f),
+    RATIO_3_4(R.string.aspect_ratio_3_4, 3f / 4f),
+    RATIO_2_3(R.string.aspect_ratio_2_3, 2f / 3f),
+    RATIO_9_16(R.string.aspect_ratio_9_16, 9f / 16f);
 
     /**
      * Resolves the effective target aspect ratio (width / height) given the effective image aspect ratio.

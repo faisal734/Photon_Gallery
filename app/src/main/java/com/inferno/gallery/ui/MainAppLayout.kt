@@ -408,7 +408,7 @@ fun MainAppLayout(
                 } ?: true
 
                 if (hasRequestedMediaOnce && !photosGranted && !showRationale) {
-                    Toast.makeText(context, "Permissions permanently denied. Opening settings...", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.getString(R.string.main_perm_denied_settings), Toast.LENGTH_LONG).show()
                     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                         data = Uri.fromParts("package", context.packageName, null)
                     }
@@ -612,7 +612,7 @@ fun MainAppLayout(
                             ) {
                                 PhotonCloseButton(
                                     onClick = { viewModel.clearSelection() },
-                                    contentDescription = "Clear selection"
+                                    contentDescription = stringResource(R.string.main_cd_clear_selection)
                                 )
                                 val selectionCount = selectedUris.size
                                 var lastCountChangeTime by remember { mutableLongStateOf(0L) }
@@ -654,7 +654,7 @@ fun MainAppLayout(
                                     }
 
                                     Text(
-                                        text = "Selected",
+                                        text = stringResource(R.string.people_cd_selected),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -698,26 +698,26 @@ fun MainAppLayout(
                                     onClick = { nestedNavController.popBackStackSafely() }
                                 )
                                 val friendlyTitle = when {
-                                    albumNameArg == "search_text" -> "Search Results"
-                                    albumNameArg == "search_smart" -> "Semantic Matches"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_RAW -> "RAW Photos"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_PANORAMAS -> "Panoramas"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_SLOW_MO -> "Slow Motion"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_ANIMATIONS -> "GIFs & Animations"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_NIGHT -> "Night Shots"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_PHOTO_SPHERE -> "Photo Spheres"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_PORTRAIT -> "Portraits"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_MACRO -> "Macro Shots"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_TIMELAPSE -> "Time-Lapses"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_BOOKS_MAGAZINES -> "Books & Magazines"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_EVENTS -> "Events"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_IDS -> "IDs"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_NOTES -> "Notes"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_PAYMENTS -> "Payments / Methods"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_RECEIPTS -> "Receipts"
-                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_SOCIAL -> "Social"
+                                    albumNameArg == "search_text" -> stringResource(R.string.title_search_results)
+                                    albumNameArg == "search_smart" -> stringResource(R.string.search_section_semantic)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_RAW -> stringResource(R.string.title_raw_photos)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_PANORAMAS -> stringResource(R.string.mode_panoramas)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_SLOW_MO -> stringResource(R.string.mode_slow_mo)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_ANIMATIONS -> stringResource(R.string.title_gifs_animations)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_NIGHT -> stringResource(R.string.mode_night)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_PHOTO_SPHERE -> stringResource(R.string.mode_photo_sphere)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_PORTRAIT -> stringResource(R.string.mode_portrait)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_MACRO -> stringResource(R.string.title_macro_shots)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.MEDIA_TYPE_TIMELAPSE -> stringResource(R.string.mode_timelapse)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_BOOKS_MAGAZINES -> stringResource(R.string.doc_books_magazines)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_EVENTS -> stringResource(R.string.title_doc_events)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_IDS -> stringResource(R.string.title_doc_ids)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_NOTES -> stringResource(R.string.title_doc_notes)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_PAYMENTS -> stringResource(R.string.title_doc_payments)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_RECEIPTS -> stringResource(R.string.doc_receipts)
+                                    albumNameArg == com.inferno.gallery.data.BucketNames.DOC_SOCIAL -> stringResource(R.string.title_doc_social)
                                     albumNameArg?.startsWith("place:") == true -> albumNameArg.removePrefix("place:")
-                                    else -> albumNameArg ?: "Album"
+                                    else -> albumNameArg ?: stringResource(R.string.title_album_default)
                                 }
                                 Text(
                                     friendlyTitle,
@@ -750,12 +750,12 @@ fun MainAppLayout(
                                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                                         ) {
                                             Text(
-                                                text = albumMediaFilter.label,
+                                                text = stringResource(albumMediaFilter.labelRes),
                                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold)
                                             )
                                             Icon(
                                                 imageVector = ImageVector.vectorResource(R.drawable.ic_ms_close),
-                                                contentDescription = "Clear filter",
+                                                contentDescription = stringResource(R.string.main_cd_clear_filter),
                                                 modifier = Modifier
                                                     .size(14.dp)
                                                     .clickable { viewModel.setAlbumMediaFilter(com.inferno.gallery.data.AlbumMediaFilter.ALL) }
@@ -772,7 +772,7 @@ fun MainAppLayout(
                                     ) {
                                         Icon(
                                             imageVector = ImageVector.vectorResource(R.drawable.ic_ms_more_vert),
-                                            contentDescription = "Album options",
+                                            contentDescription = stringResource(R.string.main_cd_album_options),
                                             tint = MaterialTheme.colorScheme.onSurface
                                         )
                                     }
@@ -811,7 +811,7 @@ fun MainAppLayout(
                                                     Text(stringResource(R.string.action_filter_album), style = MaterialTheme.typography.bodyMedium)
                                                     if (albumMediaFilter != com.inferno.gallery.data.AlbumMediaFilter.ALL) {
                                                         Text(
-                                                            text = albumMediaFilter.label,
+                                                            text = stringResource(albumMediaFilter.labelRes),
                                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                                             color = MaterialTheme.colorScheme.primary,
                                                             modifier = Modifier.padding(start = 8.dp)
@@ -872,7 +872,7 @@ fun MainAppLayout(
                                         ) {
                                             Icon(
                                                 imageVector = ImageVector.vectorResource(R.drawable.ic_ms_create_new_folder),
-                                                contentDescription = "Create Album",
+                                                contentDescription = stringResource(R.string.main_cd_create_album),
                                                 modifier = Modifier.size(20.dp)
                                             )
                                         }
@@ -1610,12 +1610,12 @@ fun MainAppLayout(
                                 .padding(bottom = 24.dp)
                         ) {
                             Text(
-                                "Move to Album",
+                                stringResource(R.string.sheet_move_to_album),
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                                 modifier = Modifier.padding(bottom = 4.dp)
                             )
                             Text(
-                                "${selectedUris.size} items · ${albums.size} albums",
+                                stringResource(R.string.item_count_albums, selectedUris.size, albums.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 12.dp)
@@ -1643,7 +1643,7 @@ fun MainAppLayout(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = "Browse Other Folders",
+                                        text = stringResource(R.string.main_browse_other_folders),
                                         style = MaterialTheme.typography.labelLarge
                                     )
                                 }
@@ -1679,7 +1679,7 @@ fun MainAppLayout(
                                                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
                                             )
                                             Text(
-                                                "${album.itemCount} items",
+                                                if (album.itemCount == 1) stringResource(R.string.album_picker_items_one, album.itemCount) else stringResource(R.string.album_picker_items_many, album.itemCount),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -1776,11 +1776,11 @@ fun MainAppLayout(
                                 ) {
                                     Icon(
                                         imageVector = ImageVector.vectorResource(R.drawable.ic_ms_arrow_back),
-                                        contentDescription = "Back"
+                                        contentDescription = stringResource(R.string.action_back)
                                     )
                                 }
                                 Text(
-                                    text = "Browse Storage",
+                                    text = stringResource(R.string.main_browse_storage),
                                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                                     modifier = Modifier.weight(1f)
                                 )
@@ -1789,16 +1789,17 @@ fun MainAppLayout(
                                 ) {
                                     Icon(
                                         imageVector = ImageVector.vectorResource(R.drawable.ic_ms_create_new_folder),
-                                        contentDescription = "Create Folder"
+                                        contentDescription = stringResource(R.string.main_create_folder)
                                     )
                                 }
                             }
 
-                            val displayPath = remember(currentBrowsingDirectory) {
+                            val internalStorageLabel = stringResource(R.string.storage_internal)
+                            val displayPath = remember(currentBrowsingDirectory, internalStorageLabel) {
                                 val relative = currentBrowsingDirectory.absolutePath
                                     .removePrefix(storageRoot.absolutePath)
                                     .removePrefix("/")
-                                if (relative.isEmpty()) "Internal Storage" else "Internal Storage > " + relative.replace("/", " > ")
+                                if (relative.isEmpty()) internalStorageLabel else "$internalStorageLabel > " + relative.replace("/", " > ")
                             }
                             Text(
                                 text = displayPath,
@@ -1819,7 +1820,7 @@ fun MainAppLayout(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
-                                                text = "No subfolders found",
+                                                text = stringResource(R.string.main_no_subfolders),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -1906,12 +1907,12 @@ fun MainAppLayout(
                                 .padding(bottom = 24.dp)
                         ) {
                             Text(
-                                "Copy to Album",
+                                stringResource(R.string.sheet_copy_to_album),
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                                 modifier = Modifier.padding(bottom = 4.dp)
                             )
                             Text(
-                                "${selectedUris.size} items · ${albums.size} albums",
+                                stringResource(R.string.item_count_albums, selectedUris.size, albums.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 12.dp)
@@ -1939,7 +1940,7 @@ fun MainAppLayout(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = "Browse Other Folders",
+                                        text = stringResource(R.string.main_browse_other_folders),
                                         style = MaterialTheme.typography.labelLarge
                                     )
                                 }
@@ -1975,7 +1976,7 @@ fun MainAppLayout(
                                                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
                                             )
                                             Text(
-                                                "${album.itemCount} items",
+                                                if (album.itemCount == 1) stringResource(R.string.album_picker_items_one, album.itemCount) else stringResource(R.string.album_picker_items_many, album.itemCount),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -2072,11 +2073,11 @@ fun MainAppLayout(
                                 ) {
                                     Icon(
                                         imageVector = ImageVector.vectorResource(R.drawable.ic_ms_arrow_back),
-                                        contentDescription = "Back"
+                                        contentDescription = stringResource(R.string.action_back)
                                     )
                                 }
                                 Text(
-                                    text = "Browse Storage",
+                                    text = stringResource(R.string.main_browse_storage),
                                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                                     modifier = Modifier.weight(1f)
                                 )
@@ -2085,16 +2086,17 @@ fun MainAppLayout(
                                 ) {
                                     Icon(
                                         imageVector = ImageVector.vectorResource(R.drawable.ic_ms_create_new_folder),
-                                        contentDescription = "Create Folder"
+                                        contentDescription = stringResource(R.string.main_create_folder)
                                     )
                                 }
                             }
 
-                            val displayPath = remember(currentBrowsingDirectory) {
+                            val internalStorageLabel = stringResource(R.string.storage_internal)
+                            val displayPath = remember(currentBrowsingDirectory, internalStorageLabel) {
                                 val relative = currentBrowsingDirectory.absolutePath
                                     .removePrefix(storageRoot.absolutePath)
                                     .removePrefix("/")
-                                if (relative.isEmpty()) "Internal Storage" else "Internal Storage > " + relative.replace("/", " > ")
+                                if (relative.isEmpty()) internalStorageLabel else "$internalStorageLabel > " + relative.replace("/", " > ")
                             }
                             Text(
                                 text = displayPath,
@@ -2115,7 +2117,7 @@ fun MainAppLayout(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
-                                                text = "No subfolders found",
+                                                text = stringResource(R.string.main_no_subfolders),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -2212,7 +2214,7 @@ fun MainAppLayout(
                             if (validUris.isEmpty()) {
                                 withContext(Dispatchers.Main) {
                                     viewModel.clearSelection()
-                                    android.widget.Toast.makeText(context, "Selected items no longer exist", android.widget.Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(context, context.getString(R.string.main_selected_missing), android.widget.Toast.LENGTH_SHORT).show()
                                 }
                                 return@launch
                             }
@@ -2243,9 +2245,9 @@ fun MainAppLayout(
                                 if (e is IllegalArgumentException && e.message?.contains("Invalid Uri") == true) {
                                     viewModel.deleteSelectedMediaFromDb(resolvedTargetStrings)
                                     viewModel.clearSelection()
-                                    android.widget.Toast.makeText(context, "Removed invalid items", android.widget.Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(context, context.getString(R.string.main_removed_invalid), android.widget.Toast.LENGTH_SHORT).show()
                                 } else {
-                                    android.widget.Toast.makeText(context, "Error: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(context, context.getString(R.string.main_error_generic, e.message ?: ""), android.widget.Toast.LENGTH_SHORT).show()
                                 }
                             }
                         }
@@ -2302,21 +2304,21 @@ fun MainAppLayout(
                 com.inferno.gallery.ui.components.PhotonDialog(
                     onDismissRequest = { showMultiDeleteConfirmDialog = false },
                     title = if (isPermanent) {
-                        if (count == 1) "Delete permanently?" else "Delete $count items?"
+                        if (count == 1) stringResource(R.string.main_delete_permanently_one) else stringResource(R.string.main_delete_permanently_many, count)
                     } else {
-                        if (count == 1) "Move to Trash?" else "Move $count items to Trash?"
+                        if (count == 1) stringResource(R.string.main_move_trash_one) else stringResource(R.string.main_move_trash_many, count)
                     },
                     subtitle = if (isPermanent) {
                         if (count == 1) {
-                            "This file will be erased immediately and cannot be recovered."
+                            stringResource(R.string.main_delete_single_sub)
                         } else {
-                            "These $count items will be erased immediately and cannot be recovered."
+                            stringResource(R.string.main_delete_multi_sub, count)
                         }
                     } else {
-                        "Kept in Trash for 30 days before permanent removal."
+                        stringResource(R.string.main_trash_keep_sub)
                     },
                     icon = androidx.compose.ui.graphics.vector.ImageVector.vectorResource(R.drawable.ic_ms_delete),
-                    confirmText = if (isPermanent) "Delete Forever" else "Move to Trash",
+                    confirmText = if (isPermanent) stringResource(R.string.main_delete_forever) else stringResource(R.string.main_move_to_trash),
                     isDanger = isPermanent,
                     onConfirm = {
                         showMultiDeleteConfirmDialog = false
@@ -2324,7 +2326,7 @@ fun MainAppLayout(
                         if (dialogSkipConfirm) {
                             android.widget.Toast.makeText(
                                 context,
-                                if (dialogSkipRecycleBin) "Direct permanent deletion active for this session" else "Quick trash active for this session",
+                                if (dialogSkipRecycleBin) context.getString(R.string.main_direct_permanent_active) else context.getString(R.string.main_quick_trash_active),
                                 android.widget.Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -2414,7 +2416,7 @@ fun MainAppLayout(
                                         if (validUris.isEmpty()) {
                                             withContext(Dispatchers.Main) {
                                                 viewModel.clearSelection()
-                                                android.widget.Toast.makeText(context, "Selected items no longer exist in Trash", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.getString(R.string.main_trash_selected_missing), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                             return@launch
                                         }
@@ -2431,7 +2433,7 @@ fun MainAppLayout(
                                         }
                                     } catch (e: Exception) {
                                         withContext(Dispatchers.Main) {
-                                            android.widget.Toast.makeText(context, "Error restoring: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
+                                            android.widget.Toast.makeText(context, context.getString(R.string.main_restore_error, e.message ?: ""), android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }
@@ -2467,7 +2469,7 @@ fun MainAppLayout(
                                         if (validUris.isEmpty()) {
                                             withContext(Dispatchers.Main) {
                                                 viewModel.clearSelection()
-                                                android.widget.Toast.makeText(context, "Cleaned up ${ghostUris.size} expired items", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.getString(R.string.main_cleaned_expired, ghostUris.size), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                             return@launch
                                         }
@@ -2486,9 +2488,9 @@ fun MainAppLayout(
                                             if (e is IllegalArgumentException && e.message?.contains("Invalid Uri") == true) {
                                                 viewModel.deleteSelectedMediaFromDb(rawSelected)
                                                 viewModel.clearSelection()
-                                                android.widget.Toast.makeText(context, "Cleaned up invalid/expired items", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.getString(R.string.main_cleaned_invalid), android.widget.Toast.LENGTH_SHORT).show()
                                             } else {
-                                                android.widget.Toast.makeText(context, "Error deleting: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.getString(R.string.main_delete_error, e.message ?: ""), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     }
@@ -2508,7 +2510,7 @@ fun MainAppLayout(
                 ) {
                     com.inferno.gallery.ui.components.LayeredToolTile(
                         icon = ImageVector.vectorResource(R.drawable.ic_ms_refresh),
-                        contentDescription = "Restore",
+                        contentDescription = stringResource(R.string.action_restore),
                         label = stringResource(R.string.action_restore),
                         onClick = { showTrashRestoreConfirmDialog = true },
                         tileShape = com.inferno.gallery.ui.components.LayeredToolPillDefaults.segmentShape(0, 2),
@@ -2517,7 +2519,7 @@ fun MainAppLayout(
                     )
                     com.inferno.gallery.ui.components.LayeredToolTile(
                         icon = ImageVector.vectorResource(R.drawable.ic_ms_delete),
-                        contentDescription = "Delete Permanently",
+                        contentDescription = stringResource(R.string.main_cd_delete_permanently),
                         label = stringResource(R.string.action_delete),
                         onClick = { showTrashDeleteConfirmDialog = true },
                         tileShape = com.inferno.gallery.ui.components.LayeredToolPillDefaults.segmentShape(1, 2),
@@ -2629,7 +2631,7 @@ fun MainAppLayout(
                                             if (isCreateEnabled) {
                                                 onCreateCollage(selectedUris.toList())
                                             } else {
-                                                android.widget.Toast.makeText(context, "Collage supports up to 8 images", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.getString(R.string.main_collage_limit), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     )
@@ -2641,7 +2643,7 @@ fun MainAppLayout(
                                             if (isStitchEnabled) {
                                                 onCreateStitch(selectedUris.toList())
                                             } else {
-                                                android.widget.Toast.makeText(context, "Select between 2 and 10 images to stitch", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.getString(R.string.main_stitch_range), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     )
@@ -2693,7 +2695,7 @@ fun MainAppLayout(
                                     if (isCreateEnabled) {
                                         onCreateCollage(selectedUris.toList())
                                     } else {
-                                        android.widget.Toast.makeText(context, "Collage supports up to 8 images", android.widget.Toast.LENGTH_SHORT).show()
+                                        android.widget.Toast.makeText(context, context.getString(R.string.main_collage_limit), android.widget.Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 tileShape = tileShape,
@@ -2706,7 +2708,7 @@ fun MainAppLayout(
                                     if (isStitchEnabled) {
                                         onCreateStitch(selectedUris.toList())
                                     } else {
-                                        android.widget.Toast.makeText(context, "Select between 2 and 10 images to stitch", android.widget.Toast.LENGTH_SHORT).show()
+                                        android.widget.Toast.makeText(context, context.getString(R.string.main_stitch_range), android.widget.Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 tileShape = tileShape,
@@ -2723,7 +2725,7 @@ fun MainAppLayout(
                     ) {
                         com.inferno.gallery.ui.components.LayeredToolTile(
                             icon = ImageVector.vectorResource(R.drawable.ic_ms_more_vert),
-                            contentDescription = "More",
+                            contentDescription = stringResource(R.string.main_cd_more),
                             onClick = { moreMenuExpanded = true },
                             tileShape = com.inferno.gallery.ui.components.LayeredToolPillDefaults.segmentShape(dockTotal - 1, dockTotal),
                             modifier = Modifier.fillMaxSize()
@@ -2788,7 +2790,7 @@ fun MainAppLayout(
                                             if (isCreateEnabled) {
                                                 onCreateCollage(selectedUris.toList())
                                             } else {
-                                                android.widget.Toast.makeText(context, "Collage supports up to 8 images", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.getString(R.string.main_collage_limit), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     )
@@ -2800,7 +2802,7 @@ fun MainAppLayout(
                                             if (isStitchEnabled) {
                                                 onCreateStitch(selectedUris.toList())
                                             } else {
-                                                android.widget.Toast.makeText(context, "Select between 2 and 10 images to stitch", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, context.getString(R.string.main_stitch_range), android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     )
@@ -2872,11 +2874,11 @@ fun MainAppLayout(
                         onSuccess = {
                             showCreateAlbumDialog = false
                             newAlbumName = ""
-                            android.widget.Toast.makeText(context, "Album '$albumToCreate' created successfully", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, context.getString(R.string.main_album_created, albumToCreate), android.widget.Toast.LENGTH_SHORT).show()
                             triggerSync()
                         },
                         onError = { errorMsg ->
-                            android.widget.Toast.makeText(context, "Error: $errorMsg", android.widget.Toast.LENGTH_LONG).show()
+                            android.widget.Toast.makeText(context, context.getString(R.string.main_error_generic, errorMsg), android.widget.Toast.LENGTH_LONG).show()
                         }
                     )
                 }

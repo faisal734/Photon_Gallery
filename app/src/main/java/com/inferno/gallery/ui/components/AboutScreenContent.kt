@@ -144,7 +144,7 @@ fun AboutScreenContent(
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_launcher_monochrome),
-                                contentDescription = "Photon Gallery Logo",
+                                contentDescription = stringResource(R.string.about_logo_cd),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier
                                     .size(88.dp)
@@ -209,7 +209,7 @@ fun AboutScreenContent(
                     ) {
                         SubcomposeAsyncImage(
                             model = "https://github.com/Bn5prS.png",
-                            contentDescription = "Bn5prS Avatar",
+                            contentDescription = stringResource(R.string.about_avatar_cd),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxSize()

@@ -17,7 +17,7 @@ class SearchFilterQueryBuilderTest {
         val full = SearchFilterState(
             dateStartSec = 1000L,
             dateEndSec = 2000L,
-            dateLabel = "Custom",
+            datePreset = SearchDatePreset.LAST_7_DAYS,
             personIds = setOf(1L, 2L),
             documentCategories = setOf(BucketNames.DOC_RECEIPTS),
             mediaType = SearchMediaTypeFilter.VIDEOS,

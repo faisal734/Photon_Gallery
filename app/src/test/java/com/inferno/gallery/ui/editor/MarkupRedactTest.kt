@@ -2,6 +2,7 @@ package com.inferno.gallery.ui.editor
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import com.inferno.gallery.R
 import com.inferno.gallery.ui.editor.markup.MarkupModelsHelper
 import com.inferno.gallery.ui.editor.markup.MarkupRasterizer
 import com.inferno.gallery.ui.editor.markup.MarkupState
@@ -20,7 +21,7 @@ class MarkupRedactTest {
     @Test
     fun testMarkupToolEnumHasRedact() {
         val tool = MarkupTool.REDACT
-        assertEquals("Redact", tool.label)
+        assertEquals(R.string.editor_markup_redact, tool.labelRes)
         assertTrue(MarkupTool.entries.contains(MarkupTool.REDACT))
     }
 

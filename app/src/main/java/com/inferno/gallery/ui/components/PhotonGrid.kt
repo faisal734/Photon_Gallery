@@ -889,7 +889,7 @@ fun OptimizedThumbnailCell(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_ms_burst_mode),
-                        contentDescription = "Photo stack",
+                        contentDescription = stringResource(R.string.grid_photo_stack),
                         tint = Color.White,
                         modifier = Modifier.size(iconSize)
                     )
@@ -939,7 +939,7 @@ fun OptimizedThumbnailCell(
             ) {
                 Icon(
                     imageVector = checkIconVector,
-                    contentDescription = "Selected",
+                    contentDescription = stringResource(R.string.grid_selected),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(checkIconSize)
                 )
@@ -978,7 +978,7 @@ fun OptimizedThumbnailCell(
             ) {
                 Icon(
                     imageVector = favoriteIconVector,
-                    contentDescription = "Favorite",
+                    contentDescription = stringResource(R.string.grid_favorite),
                     tint = com.inferno.gallery.ui.theme.LocalHarmonizedColors.current.favorite,
                     modifier = Modifier.size(heartSize)
                 )

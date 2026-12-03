@@ -411,19 +411,5 @@ private fun AdjustToolScrubbingView(
 
 @Composable
 fun getAdjustToolLabel(tool: AdjustTool): String {
-    return when (tool) {
-        AdjustTool.BRIGHTNESS -> stringResource(R.string.editor_adjust_brightness)
-        AdjustTool.CONTRAST -> stringResource(R.string.editor_adjust_contrast)
-        AdjustTool.TONE -> stringResource(R.string.editor_adjust_highlights)
-        AdjustTool.WHITE_POINT -> stringResource(R.string.editor_adjust_white_point)
-        AdjustTool.HIGHLIGHTS -> stringResource(R.string.editor_adjust_highlights)
-        AdjustTool.SHADOWS -> stringResource(R.string.editor_adjust_shadows)
-        AdjustTool.BLACK_POINT -> stringResource(R.string.editor_adjust_black_point)
-        AdjustTool.SATURATION -> stringResource(R.string.editor_adjust_saturation)
-        AdjustTool.WARMTH -> stringResource(R.string.editor_adjust_warmth)
-        AdjustTool.TINT -> stringResource(R.string.editor_adjust_tint)
-        AdjustTool.SKIN_TONE -> stringResource(R.string.editor_adjust_skin_tone)
-        AdjustTool.BLUE_TONE -> stringResource(R.string.editor_adjust_deep_blue)
-        AdjustTool.VIGNETTE -> stringResource(R.string.editor_adjust_vignette)
-    }
+    return stringResource(tool.labelRes)
 }

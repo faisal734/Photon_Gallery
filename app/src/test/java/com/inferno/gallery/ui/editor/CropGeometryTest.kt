@@ -1,6 +1,7 @@
 package com.inferno.gallery.ui.editor
 
 import androidx.compose.ui.geometry.Rect
+import com.inferno.gallery.R
 import com.inferno.gallery.ui.editor.crop.CropGeometryHelper
 import com.inferno.gallery.ui.editor.model.AspectRatioOption
 import com.inferno.gallery.ui.editor.model.CropState
@@ -17,37 +18,37 @@ class CropGeometryTest {
         val options = AspectRatioOption.entries
         assertEquals(11, options.size)
 
-        assertEquals("Freeform", AspectRatioOption.FREEFORM.label)
+        assertEquals(R.string.aspect_ratio_freeform, AspectRatioOption.FREEFORM.labelRes)
         assertNull(AspectRatioOption.FREEFORM.ratio)
 
-        assertEquals("Original", AspectRatioOption.ORIGINAL.label)
+        assertEquals(R.string.aspect_ratio_original, AspectRatioOption.ORIGINAL.labelRes)
         assertEquals(-1f, AspectRatioOption.ORIGINAL.ratio)
 
-        assertEquals("Square", AspectRatioOption.SQUARE.label)
+        assertEquals(R.string.aspect_ratio_square, AspectRatioOption.SQUARE.labelRes)
         assertEquals(1f, AspectRatioOption.SQUARE.ratio)
 
-        assertEquals("5:4", AspectRatioOption.RATIO_5_4.label)
+        assertEquals(R.string.aspect_ratio_5_4, AspectRatioOption.RATIO_5_4.labelRes)
         assertEquals(5f / 4f, AspectRatioOption.RATIO_5_4.ratio)
 
-        assertEquals("4:3", AspectRatioOption.RATIO_4_3.label)
+        assertEquals(R.string.aspect_ratio_4_3, AspectRatioOption.RATIO_4_3.labelRes)
         assertEquals(4f / 3f, AspectRatioOption.RATIO_4_3.ratio)
 
-        assertEquals("3:2", AspectRatioOption.RATIO_3_2.label)
+        assertEquals(R.string.aspect_ratio_3_2, AspectRatioOption.RATIO_3_2.labelRes)
         assertEquals(3f / 2f, AspectRatioOption.RATIO_3_2.ratio)
 
-        assertEquals("16:9", AspectRatioOption.RATIO_16_9.label)
+        assertEquals(R.string.aspect_ratio_16_9, AspectRatioOption.RATIO_16_9.labelRes)
         assertEquals(16f / 9f, AspectRatioOption.RATIO_16_9.ratio)
 
-        assertEquals("4:5", AspectRatioOption.RATIO_4_5.label)
+        assertEquals(R.string.aspect_ratio_4_5, AspectRatioOption.RATIO_4_5.labelRes)
         assertEquals(4f / 5f, AspectRatioOption.RATIO_4_5.ratio)
 
-        assertEquals("3:4", AspectRatioOption.RATIO_3_4.label)
+        assertEquals(R.string.aspect_ratio_3_4, AspectRatioOption.RATIO_3_4.labelRes)
         assertEquals(3f / 4f, AspectRatioOption.RATIO_3_4.ratio)
 
-        assertEquals("2:3", AspectRatioOption.RATIO_2_3.label)
+        assertEquals(R.string.aspect_ratio_2_3, AspectRatioOption.RATIO_2_3.labelRes)
         assertEquals(2f / 3f, AspectRatioOption.RATIO_2_3.ratio)
 
-        assertEquals("9:16", AspectRatioOption.RATIO_9_16.label)
+        assertEquals(R.string.aspect_ratio_9_16, AspectRatioOption.RATIO_9_16.labelRes)
         assertEquals(9f / 16f, AspectRatioOption.RATIO_9_16.ratio)
     }
 

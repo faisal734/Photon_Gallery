@@ -719,7 +719,7 @@ class NativeFastScroller @JvmOverloads constructor(
         if (tItems != null && position in tItems.indices) {
             val date = when (val item = tItems[position]) {
                 is NativeTimelineItem.Header -> item.title
-                is NativeTimelineItem.Media -> GalleryViewModel.formatGroupHeader(item.dateAdded)
+                is NativeTimelineItem.Media -> GalleryViewModel.formatGroupHeader(item.dateAdded, context = context)
             }
             return formatDisplayDate(date)
         }
@@ -729,9 +729,9 @@ class NativeFastScroller @JvmOverloads constructor(
         if (gItems != null && position in gItems.indices) {
             val date = when (val item = gItems[position]) {
                 is NativeTimelineItem.Header -> item.title
-                is NativeTimelineItem.Media -> GalleryViewModel.formatGroupHeader(item.dateAdded)
+                is NativeTimelineItem.Media -> GalleryViewModel.formatGroupHeader(item.dateAdded, context = context)
                 is GalleryListItem.Header -> item.title
-                is GalleryListItem.Item -> GalleryViewModel.formatGroupHeader(item.galleryItem.dateAdded)
+                is GalleryListItem.Item -> GalleryViewModel.formatGroupHeader(item.galleryItem.dateAdded, context = context)
                 else -> null
             }
             if (!date.isNullOrBlank()) return formatDisplayDate(date)

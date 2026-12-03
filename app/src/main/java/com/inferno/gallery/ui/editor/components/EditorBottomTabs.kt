@@ -1,5 +1,6 @@
 package com.inferno.gallery.ui.editor.components
 
+import com.inferno.gallery.R
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -30,7 +31,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.inferno.gallery.R
 import com.inferno.gallery.ui.editor.model.EditorTab
 
 /**
@@ -100,14 +100,7 @@ fun EditorBottomTabs(
                                 tint = contentColor,
                                 modifier = Modifier.size(18.dp)
                             )
-                            val tabLabel = when (tab) {
-                                EditorTab.AUTO -> stringResource(R.string.editor_tab_suggestions)
-                                EditorTab.CROP -> stringResource(R.string.editor_tab_crop)
-                                EditorTab.ADJUST -> stringResource(R.string.editor_tab_adjust)
-                                EditorTab.MARKUP -> stringResource(R.string.editor_tab_markup)
-                                EditorTab.FILTERS -> stringResource(R.string.editor_tab_filters)
-                                EditorTab.MORE -> stringResource(R.string.editor_tab_more)
-                            }
+                            val tabLabel = stringResource(tab.labelRes)
                             Text(
                                 text = tabLabel,
                                 style = MaterialTheme.typography.labelLarge.copy(
@@ -130,7 +123,7 @@ fun EditorBottomTabs(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_ms_thin_search),
-                    contentDescription = "Open tool search",
+                    contentDescription = stringResource(R.string.editor_open_tool_search),
                     tint = Color(0xFFF2EFF2),
                     modifier = Modifier.size(20.dp)
                 )

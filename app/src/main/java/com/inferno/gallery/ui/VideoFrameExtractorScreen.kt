@@ -628,7 +628,7 @@ fun VideoFrameExtractorScreen(
                     border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.2f))
                 ) {
                     Text(
-                        text = String.format(Locale.US, "%.1f×  Reset", previewScale),
+                        text = stringResource(R.string.video_zoom_reset, String.format(Locale.US, "%.1f", previewScale)),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                     )
@@ -662,9 +662,12 @@ fun VideoFrameExtractorScreen(
                         )
                         Text(
                             text = if (savedCount == 1) {
-                                "Saved ${exportFormat.label} to Gallery"
+                                stringResource(
+                                    R.string.video_frame_saved_format,
+                                    stringResource(exportFormat.labelRes)
+                                )
                             } else {
-                                "Saved $savedCount frames to Gallery"
+                                stringResource(R.string.video_frame_saved_count, savedCount)
                             },
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
                         )
@@ -721,7 +724,7 @@ fun VideoFrameExtractorScreen(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ) {
                         Text(
-                            text = "Frame $currentFrameNumber",
+                            text = stringResource(R.string.video_frame_number, currentFrameNumber),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 fontFeatureSettings = "tnum"
@@ -779,7 +782,7 @@ fun VideoFrameExtractorScreen(
                             imageVector = ImageVector.vectorResource(
                                 if (isPlaying) R.drawable.ic_ms_pause else R.drawable.ic_ms_play_arrow
                             ),
-                            contentDescription = if (isPlaying) "Pause" else "Play",
+                            contentDescription = if (isPlaying) stringResource(R.string.video_pause) else stringResource(R.string.video_play),
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -859,9 +862,12 @@ fun VideoFrameExtractorScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (savedCount == 0) {
-                                    "Save Frame (${exportFormat.label})"
+                                    stringResource(
+                                        R.string.video_frame_save_format,
+                                        stringResource(exportFormat.labelRes)
+                                    )
                                 } else {
-                                    "Save Another ($savedCount)"
+                                    stringResource(R.string.video_frame_save_another, savedCount)
                                 },
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                 maxLines = 1,
@@ -909,7 +915,7 @@ private fun FormatSegmentedPill(
                     contentColor = fg
                 ) {
                     Text(
-                        text = if (format == FrameExportFormat.JPEG) "JPG" else "PNG",
+                        text = if (format == FrameExportFormat.JPEG) stringResource(R.string.video_format_jpg) else stringResource(R.string.format_png),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             fontSize = 11.sp

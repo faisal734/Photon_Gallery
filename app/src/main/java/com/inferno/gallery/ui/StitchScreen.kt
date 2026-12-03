@@ -16,6 +16,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -81,6 +82,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -125,40 +127,68 @@ enum class StitchScaleMode { FILL, FIT }
 enum class StitchAlignment { START, CENTER, END }
 
 enum class StitchStyle(
-    val label: String,
-    val subtitle: String,
+    @param:StringRes val labelRes: Int,
+    @param:StringRes val subtitleRes: Int,
     val defaultGap: Float,
     val defaultMargin: Float,
     val defaultCorner: Float,
     val defaultBorderWidth: Float
 ) {
-    SEAMLESS("Seamless", "Zero-gap scroll", 0f, 0f, 0f, 0f),
-    MODERN("Bento Strip", "Clean rounded", 6f, 12f, 14f, 0f),
-    FILM("35mm Film", "Cinema sprocket", 8f, 18f, 4f, 0f),
-    POLAROID("Instant Strip", "White frame", 10f, 16f, 6f, 6f),
-    SHADOW_CARDS("Elevated", "Floating cards", 12f, 16f, 16f, 2f)
+    SEAMLESS(R.string.stitch_style_seamless, R.string.stitch_style_seamless_sub, 0f, 0f, 0f, 0f),
+    MODERN(R.string.stitch_style_modern, R.string.stitch_style_modern_sub, 6f, 12f, 14f, 0f),
+    FILM(R.string.stitch_style_film, R.string.stitch_style_film_sub, 8f, 18f, 4f, 0f),
+    POLAROID(R.string.stitch_style_polaroid, R.string.stitch_style_polaroid_sub, 10f, 16f, 6f, 6f),
+    SHADOW_CARDS(R.string.stitch_style_shadow_cards, R.string.stitch_style_shadow_cards_sub, 12f, 16f, 16f, 2f)
 }
 
-enum class StitchFrameParam(val label: String, val min: Float, val max: Float, val defaultVal: Float) {
-    GAP("Gap", 0f, 40f, 0f),
-    MARGIN("Margin", 0f, 32f, 0f),
-    CORNERS("Corners", 0f, 32f, 0f),
-    BORDER("Stroke", 0f, 12f, 0f),
-    TRIM_BARS("Trim Bars", 0f, 25f, 0f)
+enum class StitchFrameParam(
+    @param:StringRes val labelRes: Int,
+    val min: Float,
+    val max: Float,
+    val defaultVal: Float
+) {
+    GAP(R.string.studio_frame_gap, 0f, 40f, 0f),
+    MARGIN(R.string.studio_frame_margin, 0f, 32f, 0f),
+    CORNERS(R.string.studio_frame_corners, 0f, 32f, 0f),
+    BORDER(R.string.studio_frame_stroke, 0f, 12f, 0f),
+    TRIM_BARS(R.string.studio_frame_trim_bars, 0f, 25f, 0f)
 }
 
-sealed class StitchBackground(val label: String) {
-    data class Solid(val color: Color, val name: String) : StitchBackground(name)
-    data class Gradient(val start: Color, val end: Color, val name: String) : StitchBackground(name)
-    data class Pattern(val baseColor: Color, val dotColor: Color, val isGrid: Boolean, val name: String) : StitchBackground(name)
+sealed class StitchBackground(
+    open val id: String,
+    @param:StringRes open val labelRes: Int
+) {
+    data class Solid(
+        val color: Color,
+        override val id: String,
+        @param:StringRes override val labelRes: Int
+    ) : StitchBackground(id, labelRes)
+
+    data class Gradient(
+        val start: Color,
+        val end: Color,
+        override val id: String,
+        @param:StringRes override val labelRes: Int
+    ) : StitchBackground(id, labelRes)
+
+    data class Pattern(
+        val baseColor: Color,
+        val dotColor: Color,
+        val isGrid: Boolean,
+        override val id: String,
+        @param:StringRes override val labelRes: Int
+    ) : StitchBackground(id, labelRes)
 }
 
-enum class StitchStudioTab(val label: String, @param:androidx.annotation.DrawableRes val iconRes: Int) {
-    CLIPS("Clips", R.drawable.ic_ms_image),
-    STYLE("Style", R.drawable.ic_ms_auto_fix_high),
-    LAYOUT("Layout", R.drawable.ic_ms_thin_open_in_full),
-    FRAME("Frame", R.drawable.ic_ms_thin_tune),
-    BACKDROP("Backdrop", R.drawable.ic_ms_thin_palette)
+enum class StitchStudioTab(
+    @param:StringRes val labelRes: Int,
+    @param:androidx.annotation.DrawableRes val iconRes: Int
+) {
+    CLIPS(R.string.studio_tab_clips, R.drawable.ic_ms_image),
+    STYLE(R.string.studio_tab_style, R.drawable.ic_ms_auto_fix_high),
+    LAYOUT(R.string.studio_tab_layout, R.drawable.ic_ms_thin_open_in_full),
+    FRAME(R.string.studio_tab_frame, R.drawable.ic_ms_thin_tune),
+    BACKDROP(R.string.studio_tab_backdrop, R.drawable.ic_ms_thin_palette)
 }
 
 private data class StitchSnapshot(
@@ -197,7 +227,7 @@ fun StitchScreen(
     var borderWidthDp by remember { mutableFloatStateOf(StitchStyle.SEAMLESS.defaultBorderWidth) }
     var alignment by remember { mutableStateOf(StitchAlignment.CENTER) }
     var scaleMode by remember { mutableStateOf(StitchScaleMode.FILL) }
-    var selectedBackground by remember { mutableStateOf<StitchBackground>(StitchBackground.Solid(Color.Black, "Black")) }
+    var selectedBackground by remember { mutableStateOf<StitchBackground>(StitchBackground.Solid(Color.Black, "black", R.string.studio_bg_black)) }
 
     // ── Studio UI & history state ────────────────────────────────────────────
     var activeTab by remember { mutableStateOf(StitchStudioTab.STYLE) }
@@ -251,9 +281,9 @@ fun StitchScreen(
         cornerRadiusDp = style.defaultCorner
         borderWidthDp = style.defaultBorderWidth
         selectedBackground = when (style) {
-            StitchStyle.FILM -> StitchBackground.Solid(Color(0xFF101113), "Cinema")
-            StitchStyle.POLAROID -> StitchBackground.Solid(Color(0xFFF4EFE6), "Warm Paper")
-            StitchStyle.SHADOW_CARDS -> StitchBackground.Pattern(Color(0xFFF7F3EB), Color(0x26000000), false, "Dot Grid")
+            StitchStyle.FILM -> StitchBackground.Solid(Color(0xFF101113), "cinema", R.string.studio_bg_cinema)
+            StitchStyle.POLAROID -> StitchBackground.Solid(Color(0xFFF4EFE6), "warm_paper", R.string.studio_bg_warm_paper)
+            StitchStyle.SHADOW_CARDS -> StitchBackground.Pattern(Color(0xFFF7F3EB), Color(0x26000000), false, "dot_grid", R.string.studio_bg_dot_grid)
             else -> selectedBackground
         }
     }
@@ -310,7 +340,7 @@ fun StitchScreen(
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_ms_thin_close),
-                            contentDescription = "Cancel",
+                            contentDescription = stringResource(R.string.action_cancel),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp)
                         )
@@ -340,7 +370,7 @@ fun StitchScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_ms_thin_undo),
-                                    contentDescription = "Undo",
+                                    contentDescription = stringResource(R.string.editor_action_undo),
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -365,7 +395,7 @@ fun StitchScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_ms_thin_redo),
-                                    contentDescription = "Redo",
+                                    contentDescription = stringResource(R.string.editor_action_redo),
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -390,7 +420,7 @@ fun StitchScreen(
                         ) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_ms_swap_horiz),
-                                contentDescription = "Reverse order",
+                                contentDescription = stringResource(R.string.stitch_reverse_order),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier
                                     .size(20.dp)
@@ -423,7 +453,7 @@ fun StitchScreen(
                         ) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(R.drawable.ic_ms_add),
-                                contentDescription = "Add photos",
+                                contentDescription = stringResource(R.string.stitch_add_photos),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -455,11 +485,11 @@ fun StitchScreen(
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_ms_thin_save),
-                                contentDescription = "Export",
+                                contentDescription = stringResource(R.string.stitch_export),
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Export",
+                                text = stringResource(R.string.stitch_export),
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                             )
                         }
@@ -482,7 +512,7 @@ fun StitchScreen(
                     ) {
                         ContainedLoadingIndicator(modifier = Modifier.size(56.dp))
                         Text(
-                            text = "Stitching high-res studio strip…",
+                            text = stringResource(R.string.stitch_exporting),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -537,7 +567,7 @@ fun StitchScreen(
                                             updated[selectedClipIndex] = clip.copy(rotation = (clip.rotation + 90) % 360)
                                             stitchItems = updated
                                         }) {
-                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_rotate_right), contentDescription = "Rotate 90°", modifier = Modifier.size(20.dp))
+                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_rotate_right), contentDescription = stringResource(R.string.stitch_rotate_90), modifier = Modifier.size(20.dp))
                                         }
                                     }
                                     item {
@@ -548,7 +578,7 @@ fun StitchScreen(
                                             updated[selectedClipIndex] = clip.copy(flipHorizontal = !clip.flipHorizontal)
                                             stitchItems = updated
                                         }) {
-                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_flip), contentDescription = "Flip Horizontal", modifier = Modifier.size(20.dp))
+                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_flip), contentDescription = stringResource(R.string.stitch_flip_horizontal), modifier = Modifier.size(20.dp))
                                         }
                                     }
                                     item {
@@ -565,7 +595,7 @@ fun StitchScreen(
                                         }) {
                                             Icon(
                                                 painter = painterResource(R.drawable.ic_ms_thin_crop),
-                                                contentDescription = "Trim screenshot bars",
+                                                contentDescription = stringResource(R.string.stitch_trim_bars),
                                                 tint = if (isTrimmed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -585,7 +615,7 @@ fun StitchScreen(
                                             }) {
                                                 Icon(
                                                     imageVector = ImageVector.vectorResource(R.drawable.ic_ms_arrow_back),
-                                                    contentDescription = "Move earlier",
+                                                    contentDescription = stringResource(R.string.stitch_move_earlier),
                                                     modifier = Modifier
                                                         .size(20.dp)
                                                         .graphicsLayer {
@@ -609,7 +639,7 @@ fun StitchScreen(
                                             }) {
                                                 Icon(
                                                     imageVector = ImageVector.vectorResource(R.drawable.ic_ms_chevron_right),
-                                                    contentDescription = "Move later",
+                                                    contentDescription = stringResource(R.string.stitch_move_later),
                                                     modifier = Modifier
                                                         .size(22.dp)
                                                         .graphicsLayer {
@@ -631,7 +661,7 @@ fun StitchScreen(
                                             }) {
                                                 Icon(
                                                     painter = painterResource(R.drawable.ic_ms_thin_delete),
-                                                    contentDescription = "Remove clip",
+                                                    contentDescription = stringResource(R.string.stitch_remove_clip),
                                                     tint = MaterialTheme.colorScheme.error,
                                                     modifier = Modifier.size(20.dp)
                                                 )
@@ -640,7 +670,7 @@ fun StitchScreen(
                                     }
                                     item {
                                         IconButton(onClick = { selectedClipIndex = -1 }) {
-                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_close), contentDescription = "Done", modifier = Modifier.size(18.dp))
+                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_close), contentDescription = stringResource(R.string.action_done), modifier = Modifier.size(18.dp))
                                         }
                                     }
                                 }
@@ -684,7 +714,7 @@ fun StitchScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "Hold & drag to reorder • Tap to edit clip",
+                                            text = stringResource(R.string.stitch_reorder_hint),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -717,7 +747,7 @@ fun StitchScreen(
                                                     modifier = Modifier.size(14.dp)
                                                 )
                                                 Text(
-                                                    text = if (allTrimmed) "Restore Bars" else "Trim All Bars",
+                                                    text = if (allTrimmed) stringResource(R.string.stitch_restore_bars) else stringResource(R.string.stitch_trim_all_bars),
                                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                                     color = if (allTrimmed) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                                                 )
@@ -745,7 +775,7 @@ fun StitchScreen(
                                                 stitchItems = stitchItems.toMutableList().also { it.removeAt(index) }
                                                 selectedClipIndex = -1
                                             } else {
-                                                Toast.makeText(context, "Need at least 2 images", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, context.getString(R.string.stitch_need_two), Toast.LENGTH_SHORT).show()
                                             }
                                         },
                                         onAddMore = { showGalleryPicker = true }
@@ -780,13 +810,13 @@ fun StitchScreen(
                                                 StitchStyleMiniPreview(style = style, isSelected = isSelected, modifier = Modifier.size(44.dp))
                                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                     Text(
-                                                        text = style.label,
+                                                        text = stringResource(style.labelRes),
                                                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                                         maxLines = 1
                                                     )
                                                     Text(
-                                                        text = style.subtitle,
+                                                        text = stringResource(style.subtitleRes),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant,
                                                         maxLines = 1,
@@ -822,7 +852,7 @@ fun StitchScreen(
                                                 StitchPillOption(
                                                     selected = orientation == StitchOrientation.VERTICAL,
                                                     icon = ImageVector.vectorResource(R.drawable.ic_ms_unfold_more),
-                                                    label = "Vertical",
+                                                    label = stringResource(R.string.stitch_vertical),
                                                     onClick = {
                                                         pushUndo()
                                                         orientation = StitchOrientation.VERTICAL
@@ -832,7 +862,7 @@ fun StitchScreen(
                                                 StitchPillOption(
                                                     selected = orientation == StitchOrientation.HORIZONTAL,
                                                     icon = ImageVector.vectorResource(R.drawable.ic_ms_swap_horiz),
-                                                    label = "Horizontal",
+                                                    label = stringResource(R.string.stitch_horizontal),
                                                     onClick = {
                                                         pushUndo()
                                                         orientation = StitchOrientation.HORIZONTAL
@@ -853,7 +883,7 @@ fun StitchScreen(
                                                 StitchPillOption(
                                                     selected = scaleMode == StitchScaleMode.FILL,
                                                     icon = ImageVector.vectorResource(R.drawable.ic_ms_crop),
-                                                    label = "Fill",
+                                                    label = stringResource(R.string.stitch_fill),
                                                     onClick = {
                                                         pushUndo()
                                                         scaleMode = StitchScaleMode.FILL
@@ -863,7 +893,7 @@ fun StitchScreen(
                                                 StitchPillOption(
                                                     selected = scaleMode == StitchScaleMode.FIT,
                                                     icon = ImageVector.vectorResource(R.drawable.ic_ms_aspect_ratio),
-                                                    label = "Fit",
+                                                    label = stringResource(R.string.stitch_fit),
                                                     onClick = {
                                                         pushUndo()
                                                         scaleMode = StitchScaleMode.FIT
@@ -884,7 +914,7 @@ fun StitchScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
-                                            text = if (alignEnabled) "Cross-axis Align" else "Align (Fit mode only)",
+                                            text = if (alignEnabled) stringResource(R.string.stitch_cross_axis_align) else stringResource(R.string.stitch_align_fit_only),
                                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -900,7 +930,7 @@ fun StitchScreen(
                                                 StitchIconPillOption(
                                                     selected = alignment == StitchAlignment.START,
                                                     icon = ImageVector.vectorResource(R.drawable.ic_ms_thin_format_align_left),
-                                                    contentDescription = "Align Start",
+                                                    contentDescription = stringResource(R.string.stitch_align_start),
                                                     onClick = {
                                                         if (alignEnabled) {
                                                             pushUndo()
@@ -912,7 +942,7 @@ fun StitchScreen(
                                                 StitchIconPillOption(
                                                     selected = alignment == StitchAlignment.CENTER,
                                                     icon = ImageVector.vectorResource(R.drawable.ic_ms_thin_format_align_center),
-                                                    contentDescription = "Align Center",
+                                                    contentDescription = stringResource(R.string.stitch_align_center),
                                                     onClick = {
                                                         if (alignEnabled) {
                                                             pushUndo()
@@ -924,7 +954,7 @@ fun StitchScreen(
                                                 StitchIconPillOption(
                                                     selected = alignment == StitchAlignment.END,
                                                     icon = ImageVector.vectorResource(R.drawable.ic_ms_thin_format_align_right),
-                                                    contentDescription = "Align End",
+                                                    contentDescription = stringResource(R.string.stitch_align_end),
                                                     onClick = {
                                                         if (alignEnabled) {
                                                             pushUndo()
@@ -979,7 +1009,7 @@ fun StitchScreen(
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
                                                     Text(
-                                                        text = param.label,
+                                                        text = stringResource(param.labelRes),
                                                         style = MaterialTheme.typography.labelMedium.copy(
                                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                         ),
@@ -1035,20 +1065,20 @@ fun StitchScreen(
 
                             StitchStudioTab.BACKDROP -> {
                                 val bgOptions = listOf(
-                                    StitchBackground.Solid(Color.Black, "Black"),
-                                    StitchBackground.Solid(Color.White, "White"),
-                                    StitchBackground.Solid(Color(0xFFF6F2EA), "Paper"),
-                                    StitchBackground.Solid(Color(0xFF101113), "Cinema"),
-                                    StitchBackground.Pattern(Color(0xFFF7F3EB), Color(0x28000000), false, "Dots"),
-                                    StitchBackground.Pattern(Color(0xFF181A1F), Color(0x28FFFFFF), true, "Blueprint"),
-                                    StitchBackground.Solid(MaterialTheme.colorScheme.primaryContainer, "Primary"),
-                                    StitchBackground.Solid(MaterialTheme.colorScheme.secondaryContainer, "Tonal"),
-                                    StitchBackground.Solid(MaterialTheme.colorScheme.tertiaryContainer, "Accent"),
-                                    StitchBackground.Gradient(Color(0xFFFF8A65), Color(0xFFFFD54F), "Sunset"),
-                                    StitchBackground.Gradient(Color(0xFF4FC3F7), Color(0xFF81C784), "Lagoon"),
-                                    StitchBackground.Gradient(Color(0xFFCE93D8), Color(0xFF90CAF9), "Aurora"),
-                                    StitchBackground.Gradient(Color(0xFF1A237E), Color(0xFF4A148C), "Cosmic"),
-                                    StitchBackground.Gradient(Color(0xFF2E7D32), Color(0xFF80CBC4), "Moss")
+                                    StitchBackground.Solid(Color.Black, "black", R.string.studio_bg_black),
+                                    StitchBackground.Solid(Color.White, "white", R.string.studio_bg_white),
+                                    StitchBackground.Solid(Color(0xFFF6F2EA), "paper", R.string.studio_bg_paper),
+                                    StitchBackground.Solid(Color(0xFF101113), "cinema", R.string.studio_bg_cinema),
+                                    StitchBackground.Pattern(Color(0xFFF7F3EB), Color(0x28000000), false, "dots", R.string.studio_bg_dots),
+                                    StitchBackground.Pattern(Color(0xFF181A1F), Color(0x28FFFFFF), true, "blueprint", R.string.studio_bg_blueprint),
+                                    StitchBackground.Solid(MaterialTheme.colorScheme.primaryContainer, "primary", R.string.studio_bg_primary),
+                                    StitchBackground.Solid(MaterialTheme.colorScheme.secondaryContainer, "tonal", R.string.studio_bg_tonal),
+                                    StitchBackground.Solid(MaterialTheme.colorScheme.tertiaryContainer, "accent", R.string.studio_bg_accent),
+                                    StitchBackground.Gradient(Color(0xFFFF8A65), Color(0xFFFFD54F), "sunset", R.string.studio_bg_sunset),
+                                    StitchBackground.Gradient(Color(0xFF4FC3F7), Color(0xFF81C784), "lagoon", R.string.studio_bg_lagoon),
+                                    StitchBackground.Gradient(Color(0xFFCE93D8), Color(0xFF90CAF9), "aurora", R.string.studio_bg_aurora),
+                                    StitchBackground.Gradient(Color(0xFF1A237E), Color(0xFF4A148C), "cosmic", R.string.studio_bg_cosmic),
+                                    StitchBackground.Gradient(Color(0xFF2E7D32), Color(0xFF80CBC4), "moss", R.string.studio_bg_moss)
                                 )
                                 LazyRow(
                                     modifier = Modifier.fillMaxSize(),
@@ -1102,7 +1132,7 @@ fun StitchScreen(
                                                 }
                                             }
                                             Text(
-                                                text = bg.label,
+                                                text = stringResource(bg.labelRes),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1167,7 +1197,7 @@ fun StitchScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = tab.label,
+                                        text = stringResource(tab.labelRes),
                                         style = MaterialTheme.typography.labelLarge.copy(
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                         ),
@@ -1206,7 +1236,7 @@ fun StitchScreen(
                                 format = format
                             )
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(context, "Saved to gallery!", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(R.string.stitch_saved), Toast.LENGTH_SHORT).show()
                                 isSaving = false
                                 onBack()
                             }
@@ -1217,7 +1247,7 @@ fun StitchScreen(
                             withContext(Dispatchers.Main) {
                                 Toast.makeText(
                                     context,
-                                    "Error saving: ${e.message ?: "Out of memory"}",
+                                    context.getString(R.string.stitch_error_saving, e.message ?: context.getString(R.string.stitch_out_of_memory)),
                                     Toast.LENGTH_LONG
                                 ).show()
                                 isSaving = false
@@ -1237,7 +1267,7 @@ fun StitchScreen(
             LocalGalleryChooser(
                 mediaList = imageMedia,
                 maxSelection = 30,
-                confirmLabelPrefix = "Add",
+                confirmLabelPrefix = stringResource(R.string.stitch_add),
                 onDismiss = { showGalleryPicker = false },
                 onConfirm = { chosenUris ->
                     pushUndo()
@@ -1961,7 +1991,7 @@ private fun ReorderableThumbnailStrip(
                         .memoryCachePolicy(CachePolicy.ENABLED)
                         .diskCachePolicy(CachePolicy.ENABLED)
                         .build(),
-                    contentDescription = "Clip ${index + 1}",
+                    contentDescription = stringResource(R.string.stitch_clip_number, index + 1),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -1999,7 +2029,7 @@ private fun ReorderableThumbnailStrip(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_ms_close),
-                        contentDescription = "Remove",
+                        contentDescription = stringResource(R.string.stitch_remove),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(11.dp)
                     )
@@ -2025,12 +2055,12 @@ private fun ReorderableThumbnailStrip(
             ) {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_ms_add),
-                    contentDescription = "Add images",
+                    contentDescription = stringResource(R.string.stitch_add_images),
                     modifier = Modifier.size(22.dp)
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Add",
+                    text = stringResource(R.string.stitch_add),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
                 )
             }
@@ -2125,20 +2155,20 @@ private fun SaveOptionsSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Export Stitched Studio",
+                text = stringResource(R.string.stitch_export_title),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "Choose an export format for your stitched media.",
+                text = stringResource(R.string.stitch_export_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 4.dp)
             )
 
             SaveFormatCard(
-                label = "JPEG",
-                description = "Best compatibility — photos & sharing",
+                label = stringResource(R.string.format_jpeg),
+                description = stringResource(R.string.stitch_format_jpeg_desc),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 onClick = {
@@ -2147,8 +2177,8 @@ private fun SaveOptionsSheet(
                 }
             )
             SaveFormatCard(
-                label = "PNG",
-                description = "Lossless quality — screenshots & graphics",
+                label = stringResource(R.string.format_png),
+                description = stringResource(R.string.stitch_format_png_desc),
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 onClick = {
@@ -2157,8 +2187,8 @@ private fun SaveOptionsSheet(
                 }
             )
             SaveFormatCard(
-                label = "PDF",
-                description = "Multi-page document — printing & archiving",
+                label = stringResource(R.string.stitch_format_pdf),
+                description = stringResource(R.string.stitch_format_pdf_desc),
                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 onClick = {
@@ -2411,7 +2441,7 @@ private suspend fun saveStitchedImage(
         }
     }
     val validBounds = boundsList.filterNotNull()
-    if (validBounds.isEmpty()) throw Exception("Could not read image dimensions")
+    if (validBounds.isEmpty()) throw Exception(context.getString(R.string.stitch_error_read_dimensions))
 
     if (format == "PDF") {
         val pdfDocument = PdfDocument()
@@ -2448,10 +2478,10 @@ private suspend fun saveStitchedImage(
             }
             val resolver = context.contentResolver
             val outputUri = resolver.insert(MediaStore.Files.getContentUri("external"), values)
-                ?: throw Exception("Failed to create PDF MediaStore entry")
+                ?: throw Exception(context.getString(R.string.stitch_error_create_pdf))
             resolver.openOutputStream(outputUri)?.use { stream ->
                 pdfDocument.writeTo(stream)
-            } ?: throw Exception("Failed to open PDF output stream")
+            } ?: throw Exception(context.getString(R.string.stitch_error_open_pdf))
         } finally {
             pdfDocument.close()
         }
@@ -2627,12 +2657,12 @@ private suspend fun saveStitchedImage(
     }
     val resolver = context.contentResolver
     val outputUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-        ?: throw Exception("Failed to create MediaStore entry")
+        ?: throw Exception(context.getString(R.string.stitch_error_create_entry))
     resolver.openOutputStream(outputUri)?.use { stream ->
         if (!bitmap.compress(compressFormat, quality, stream)) {
-            throw Exception("Failed to compress bitmap to output stream")
+            throw Exception(context.getString(R.string.stitch_error_compress))
         }
-    } ?: throw Exception("Failed to open output stream")
+    } ?: throw Exception(context.getString(R.string.stitch_error_open_stream))
     bitmap.recycle()
 
     val syncWorkRequest = OneTimeWorkRequestBuilder<MediaSyncWorker>().build()

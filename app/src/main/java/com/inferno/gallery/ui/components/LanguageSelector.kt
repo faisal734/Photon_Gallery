@@ -58,6 +58,7 @@ data class SupportedLanguage(
 val APP_SUPPORTED_LANGUAGES = listOf(
     SupportedLanguage("", "System Default", "🌐"),
     SupportedLanguage("en", "English", "🇺🇸"),
+    SupportedLanguage("ar", "العربية", "🇸🇦"),
     SupportedLanguage("es", "Español", "🇪🇸"),
     SupportedLanguage("pt-BR", "Português (Brasil)", "🇧🇷"),
     SupportedLanguage("fr", "Français", "🇫🇷"),
@@ -338,7 +339,7 @@ fun LanguageSelectionDialog(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "System Language Settings ↗",
+                            text = stringResource(R.string.language_system_settings),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
                             color = MaterialTheme.colorScheme.primary
                         )

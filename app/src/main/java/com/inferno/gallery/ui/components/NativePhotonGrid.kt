@@ -414,7 +414,7 @@ fun NativePhotonGrid(
                             lastPillFirstPos = firstPos
                             val date = when (val item = adapterRef.getItem(firstPos)) {
                                 is NativeTimelineItem.Header -> item.title
-                                is NativeTimelineItem.Media -> com.inferno.gallery.ui.GalleryViewModel.formatGroupHeader(item.dateAdded)
+                                is NativeTimelineItem.Media -> com.inferno.gallery.ui.GalleryViewModel.formatGroupHeader(item.dateAdded, context = ctx)
                                 null -> ""
                             }
                             if (date.isNotEmpty() && (!lastEmittedVisible || date != lastEmittedDate)) {
@@ -554,7 +554,7 @@ fun NativePhotonGrid(
                 scroller.dateLookup = { pos ->
                     when (val item = adapter.getItem(pos)) {
                         is NativeTimelineItem.Header -> item.title
-                        is NativeTimelineItem.Media -> GalleryViewModel.formatGroupHeader(item.dateAdded)
+                        is NativeTimelineItem.Media -> GalleryViewModel.formatGroupHeader(item.dateAdded, context = scroller.context)
                         null -> null
                     }
                 }

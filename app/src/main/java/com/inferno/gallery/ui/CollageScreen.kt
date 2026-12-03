@@ -14,6 +14,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -62,6 +63,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,7 +92,7 @@ import kotlin.math.roundToInt
 // ── Data classes & Studio Models ──────────────────────────────────────────────
 
 data class CollageLayout(
-    val name: String,
+    @param:StringRes val labelRes: Int,
     val bounds: List<Rect>
 )
 
@@ -106,41 +108,69 @@ data class SlotState(
 )
 
 enum class CollageStyle(
-    val label: String,
-    val subtitle: String,
+    @param:StringRes val labelRes: Int,
+    @param:StringRes val subtitleRes: Int,
     val defaultGap: Float,
     val defaultMargin: Float,
     val defaultCorner: Float,
     val defaultBorderWidth: Float
 ) {
-    MODERN("Bento", "Clean rounded", 5f, 10f, 16f, 0f),
-    POLAROID("Polaroid", "Instant frame", 8f, 14f, 6f, 6f),
-    FILM("35mm Film", "Cinema strip", 6f, 18f, 4f, 0f),
-    SCRAPBOOK("Scrapbook", "Tilted cards", 10f, 16f, 10f, 4f),
-    ARCH("Arch", "Editorial dome", 6f, 12f, 16f, 0f),
-    CAPSULE("Capsule", "Oval cutouts", 6f, 12f, 28f, 2f),
-    DIAMOND("Geometric", "Octagon cut", 6f, 12f, 12f, 0f)
+    MODERN(R.string.collage_style_modern, R.string.collage_style_modern_sub, 5f, 10f, 16f, 0f),
+    POLAROID(R.string.collage_style_polaroid, R.string.collage_style_polaroid_sub, 8f, 14f, 6f, 6f),
+    FILM(R.string.collage_style_film, R.string.collage_style_film_sub, 6f, 18f, 4f, 0f),
+    SCRAPBOOK(R.string.collage_style_scrapbook, R.string.collage_style_scrapbook_sub, 10f, 16f, 10f, 4f),
+    ARCH(R.string.collage_style_arch, R.string.collage_style_arch_sub, 6f, 12f, 16f, 0f),
+    CAPSULE(R.string.collage_style_capsule, R.string.collage_style_capsule_sub, 6f, 12f, 28f, 2f),
+    DIAMOND(R.string.collage_style_diamond, R.string.collage_style_diamond_sub, 6f, 12f, 12f, 0f)
 }
 
-enum class FrameParameter(val label: String, val min: Float, val max: Float, val defaultVal: Float) {
-    GAP("Gap", 0f, 28f, 5f),
-    MARGIN("Margin", 0f, 32f, 10f),
-    CORNERS("Corners", 0f, 32f, 16f),
-    BORDER("Stroke", 0f, 12f, 0f)
+enum class FrameParameter(
+    @param:StringRes val labelRes: Int,
+    val min: Float,
+    val max: Float,
+    val defaultVal: Float
+) {
+    GAP(R.string.studio_frame_gap, 0f, 28f, 5f),
+    MARGIN(R.string.studio_frame_margin, 0f, 32f, 10f),
+    CORNERS(R.string.studio_frame_corners, 0f, 32f, 16f),
+    BORDER(R.string.studio_frame_stroke, 0f, 12f, 0f)
 }
 
-sealed class CollageBackground(val label: String) {
-    data class Solid(val color: Color, val name: String) : CollageBackground(name)
-    data class Gradient(val start: Color, val end: Color, val name: String) : CollageBackground(name)
-    data class Pattern(val baseColor: Color, val dotColor: Color, val isGrid: Boolean, val name: String) : CollageBackground(name)
+sealed class CollageBackground(
+    open val id: String,
+    @param:StringRes open val labelRes: Int
+) {
+    data class Solid(
+        val color: Color,
+        override val id: String,
+        @param:StringRes override val labelRes: Int
+    ) : CollageBackground(id, labelRes)
+
+    data class Gradient(
+        val start: Color,
+        val end: Color,
+        override val id: String,
+        @param:StringRes override val labelRes: Int
+    ) : CollageBackground(id, labelRes)
+
+    data class Pattern(
+        val baseColor: Color,
+        val dotColor: Color,
+        val isGrid: Boolean,
+        override val id: String,
+        @param:StringRes override val labelRes: Int
+    ) : CollageBackground(id, labelRes)
 }
 
-enum class CollageEditTab(val label: String, @param:androidx.annotation.DrawableRes val iconRes: Int) {
-    STYLE("Style", R.drawable.ic_ms_auto_fix_high),
-    LAYOUT("Layout", R.drawable.ic_ms_grid_view),
-    FRAME("Frame", R.drawable.ic_ms_thin_tune),
-    BACKGROUND("Backdrop", R.drawable.ic_ms_thin_palette),
-    RATIO("Ratio", R.drawable.ic_ms_thin_aspect_ratio)
+enum class CollageEditTab(
+    @param:StringRes val labelRes: Int,
+    @param:androidx.annotation.DrawableRes val iconRes: Int
+) {
+    STYLE(R.string.studio_tab_style, R.drawable.ic_ms_auto_fix_high),
+    LAYOUT(R.string.studio_tab_layout, R.drawable.ic_ms_grid_view),
+    FRAME(R.string.studio_tab_frame, R.drawable.ic_ms_thin_tune),
+    BACKGROUND(R.string.studio_tab_backdrop, R.drawable.ic_ms_thin_palette),
+    RATIO(R.string.studio_tab_ratio, R.drawable.ic_ms_thin_aspect_ratio)
 }
 
 // ── Custom Slot Shapes (Compose + Android Path) ───────────────────────────────
@@ -242,95 +272,95 @@ fun getLayoutPresets(itemCount: Int): List<CollageLayout> {
     if (itemCount <= 0) return list
 
     if (itemCount == 1) {
-        list.add(CollageLayout("Full", listOf(Rect(0f, 0f, 1f, 1f))))
-        list.add(CollageLayout("Poster", listOf(Rect(0.08f, 0.06f, 0.92f, 0.88f))))
+        list.add(CollageLayout(R.string.collage_layout_full, listOf(Rect(0f, 0f, 1f, 1f))))
+        list.add(CollageLayout(R.string.collage_layout_poster, listOf(Rect(0.08f, 0.06f, 0.92f, 0.88f))))
         return list
     }
 
     when (itemCount) {
         2 -> {
-            list.add(CollageLayout("Split", listOf(Rect(0f, 0f, 0.5f, 1f), Rect(0.5f, 0f, 1f, 1f))))
-            list.add(CollageLayout("Stacked", listOf(Rect(0f, 0f, 1f, 0.5f), Rect(0f, 0.5f, 1f, 1f))))
-            list.add(CollageLayout("Golden", listOf(Rect(0f, 0f, 0.62f, 1f), Rect(0.62f, 0f, 1f, 1f))))
-            list.add(CollageLayout("Cinema", listOf(Rect(0f, 0f, 1f, 0.64f), Rect(0f, 0.64f, 1f, 1f))))
-            list.add(CollageLayout("Duo Offset", listOf(Rect(0.02f, 0.02f, 0.58f, 0.78f), Rect(0.42f, 0.22f, 0.98f, 0.98f))))
-            list.add(CollageLayout("PIP Corner", listOf(Rect(0f, 0f, 1f, 1f), Rect(0.60f, 0.60f, 0.96f, 0.96f))))
+            list.add(CollageLayout(R.string.collage_layout_split, listOf(Rect(0f, 0f, 0.5f, 1f), Rect(0.5f, 0f, 1f, 1f))))
+            list.add(CollageLayout(R.string.collage_layout_stacked, listOf(Rect(0f, 0f, 1f, 0.5f), Rect(0f, 0.5f, 1f, 1f))))
+            list.add(CollageLayout(R.string.collage_layout_golden, listOf(Rect(0f, 0f, 0.62f, 1f), Rect(0.62f, 0f, 1f, 1f))))
+            list.add(CollageLayout(R.string.collage_layout_cinema, listOf(Rect(0f, 0f, 1f, 0.64f), Rect(0f, 0.64f, 1f, 1f))))
+            list.add(CollageLayout(R.string.collage_layout_duo_offset, listOf(Rect(0.02f, 0.02f, 0.58f, 0.78f), Rect(0.42f, 0.22f, 0.98f, 0.98f))))
+            list.add(CollageLayout(R.string.collage_layout_pip_corner, listOf(Rect(0f, 0f, 1f, 1f), Rect(0.60f, 0.60f, 0.96f, 0.96f))))
         }
         3 -> {
-            list.add(CollageLayout("Hero Left", listOf(Rect(0f, 0f, 0.56f, 1f), Rect(0.56f, 0f, 1f, 0.5f), Rect(0.56f, 0.5f, 1f, 1f))))
-            list.add(CollageLayout("Hero Top", listOf(Rect(0f, 0f, 1f, 0.55f), Rect(0f, 0.55f, 0.5f, 1f), Rect(0.5f, 0.55f, 1f, 1f))))
-            list.add(CollageLayout("Bento", listOf(Rect(0f, 0f, 0.6f, 0.62f), Rect(0.6f, 0f, 1f, 1f), Rect(0f, 0.62f, 0.6f, 1f))))
-            list.add(CollageLayout("2 Top, 1", listOf(Rect(0f, 0f, 0.5f, 0.45f), Rect(0.5f, 0f, 1f, 0.45f), Rect(0f, 0.45f, 1f, 1f))))
-            list.add(CollageLayout("Triptych", listOf(Rect(0f, 0f, 0.333f, 1f), Rect(0.333f, 0f, 0.666f, 1f), Rect(0.666f, 0f, 1f, 1f))))
-            list.add(CollageLayout("Filmstrip", listOf(Rect(0f, 0f, 1f, 0.333f), Rect(0f, 0.333f, 1f, 0.666f), Rect(0f, 0.666f, 1f, 1f))))
-            list.add(CollageLayout("Center Stage", listOf(Rect(0f, 0.12f, 0.32f, 0.88f), Rect(0.32f, 0f, 0.68f, 1f), Rect(0.68f, 0.12f, 1f, 0.88f))))
+            list.add(CollageLayout(R.string.collage_layout_hero_left, listOf(Rect(0f, 0f, 0.56f, 1f), Rect(0.56f, 0f, 1f, 0.5f), Rect(0.56f, 0.5f, 1f, 1f))))
+            list.add(CollageLayout(R.string.collage_layout_hero_top, listOf(Rect(0f, 0f, 1f, 0.55f), Rect(0f, 0.55f, 0.5f, 1f), Rect(0.5f, 0.55f, 1f, 1f))))
+            list.add(CollageLayout(R.string.collage_layout_bento, listOf(Rect(0f, 0f, 0.6f, 0.62f), Rect(0.6f, 0f, 1f, 1f), Rect(0f, 0.62f, 0.6f, 1f))))
+            list.add(CollageLayout(R.string.collage_layout_two_top_one, listOf(Rect(0f, 0f, 0.5f, 0.45f), Rect(0.5f, 0f, 1f, 0.45f), Rect(0f, 0.45f, 1f, 1f))))
+            list.add(CollageLayout(R.string.collage_layout_triptych, listOf(Rect(0f, 0f, 0.333f, 1f), Rect(0.333f, 0f, 0.666f, 1f), Rect(0.666f, 0f, 1f, 1f))))
+            list.add(CollageLayout(R.string.collage_layout_filmstrip, listOf(Rect(0f, 0f, 1f, 0.333f), Rect(0f, 0.333f, 1f, 0.666f), Rect(0f, 0.666f, 1f, 1f))))
+            list.add(CollageLayout(R.string.collage_layout_center_stage, listOf(Rect(0f, 0.12f, 0.32f, 0.88f), Rect(0.32f, 0f, 0.68f, 1f), Rect(0.68f, 0.12f, 1f, 0.88f))))
         }
         4 -> {
-            list.add(CollageLayout("2x2 Grid", listOf(
+            list.add(CollageLayout(R.string.collage_layout_grid_2x2, listOf(
                 Rect(0f, 0f, 0.5f, 0.5f), Rect(0.5f, 0f, 1f, 0.5f),
                 Rect(0f, 0.5f, 0.5f, 1f), Rect(0.5f, 0.5f, 1f, 1f)
             )))
-            list.add(CollageLayout("Bento Box", listOf(
+            list.add(CollageLayout(R.string.collage_layout_bento_box, listOf(
                 Rect(0f, 0f, 0.58f, 0.62f), Rect(0.58f, 0f, 1f, 0.38f),
                 Rect(0f, 0.62f, 0.58f, 1f), Rect(0.58f, 0.38f, 1f, 1f)
             )))
-            list.add(CollageLayout("Pinwheel", listOf(
+            list.add(CollageLayout(R.string.collage_layout_pinwheel, listOf(
                 Rect(0f, 0f, 0.62f, 0.38f), Rect(0.62f, 0f, 1f, 0.62f),
                 Rect(0f, 0.38f, 0.38f, 1f), Rect(0.38f, 0.62f, 1f, 1f)
             )))
-            list.add(CollageLayout("Hero Left", listOf(
+            list.add(CollageLayout(R.string.collage_layout_hero_left, listOf(
                 Rect(0f, 0f, 0.56f, 1f), Rect(0.56f, 0f, 1f, 0.333f),
                 Rect(0.56f, 0.333f, 1f, 0.666f), Rect(0.56f, 0.666f, 1f, 1f)
             )))
-            list.add(CollageLayout("Hero Top", listOf(
+            list.add(CollageLayout(R.string.collage_layout_hero_top, listOf(
                 Rect(0f, 0f, 1f, 0.56f), Rect(0f, 0.56f, 0.333f, 1f),
                 Rect(0.333f, 0.56f, 0.666f, 1f), Rect(0.666f, 0.56f, 1f, 1f)
             )))
-            list.add(CollageLayout("Columns", (0 until 4).map { Rect(it * 0.25f, 0f, (it + 1) * 0.25f, 1f) }))
-            list.add(CollageLayout("Rows", (0 until 4).map { Rect(0f, it * 0.25f, 1f, (it + 1) * 0.25f) }))
+            list.add(CollageLayout(R.string.collage_layout_columns, (0 until 4).map { Rect(it * 0.25f, 0f, (it + 1) * 0.25f, 1f) }))
+            list.add(CollageLayout(R.string.collage_layout_rows, (0 until 4).map { Rect(0f, it * 0.25f, 1f, (it + 1) * 0.25f) }))
         }
         5 -> {
-            list.add(CollageLayout("Bento 5", listOf(
+            list.add(CollageLayout(R.string.collage_layout_bento_5, listOf(
                 Rect(0f, 0f, 0.6f, 0.6f), Rect(0.6f, 0f, 1f, 0.3f), Rect(0.6f, 0.3f, 1f, 0.6f),
                 Rect(0f, 0.6f, 0.5f, 1f), Rect(0.5f, 0.6f, 1f, 1f)
             )))
-            list.add(CollageLayout("2 Top, 3", listOf(
+            list.add(CollageLayout(R.string.collage_layout_two_top_three, listOf(
                 Rect(0f, 0f, 0.5f, 0.52f), Rect(0.5f, 0f, 1f, 0.52f),
                 Rect(0f, 0.52f, 0.333f, 1f), Rect(0.333f, 0.52f, 0.666f, 1f), Rect(0.666f, 0.52f, 1f, 1f)
             )))
-            list.add(CollageLayout("Hero + 4", listOf(
+            list.add(CollageLayout(R.string.collage_layout_hero_four, listOf(
                 Rect(0f, 0f, 0.52f, 1f),
                 Rect(0.52f, 0f, 0.76f, 0.5f), Rect(0.76f, 0f, 1f, 0.5f),
                 Rect(0.52f, 0.5f, 0.76f, 1f), Rect(0.76f, 0.5f, 1f, 1f)
             )))
-            list.add(CollageLayout("Center Focus", listOf(
+            list.add(CollageLayout(R.string.collage_layout_center_focus, listOf(
                 Rect(0f, 0f, 0.5f, 0.5f), Rect(0.5f, 0f, 1f, 0.5f),
                 Rect(0f, 0.5f, 0.5f, 1f), Rect(0.5f, 0.5f, 1f, 1f),
                 Rect(0.24f, 0.24f, 0.76f, 0.76f)
             )))
-            list.add(CollageLayout("Columns", (0 until 5).map { Rect(it * 0.2f, 0f, (it + 1) * 0.2f, 1f) }))
-            list.add(CollageLayout("Rows", (0 until 5).map { Rect(0f, it * 0.2f, 1f, (it + 1) * 0.2f) }))
+            list.add(CollageLayout(R.string.collage_layout_columns, (0 until 5).map { Rect(it * 0.2f, 0f, (it + 1) * 0.2f, 1f) }))
+            list.add(CollageLayout(R.string.collage_layout_rows, (0 until 5).map { Rect(0f, it * 0.2f, 1f, (it + 1) * 0.2f) }))
         }
         6 -> {
-            list.add(CollageLayout("2x3 Grid", listOf(
+            list.add(CollageLayout(R.string.collage_layout_grid_2x3, listOf(
                 Rect(0f, 0f, 0.5f, 0.333f), Rect(0.5f, 0f, 1f, 0.333f),
                 Rect(0f, 0.333f, 0.5f, 0.666f), Rect(0.5f, 0.333f, 1f, 0.666f),
                 Rect(0f, 0.666f, 0.5f, 1f), Rect(0.5f, 0.666f, 1f, 1f)
             )))
-            list.add(CollageLayout("3x2 Grid", listOf(
+            list.add(CollageLayout(R.string.collage_layout_grid_3x2, listOf(
                 Rect(0f, 0f, 0.333f, 0.5f), Rect(0.333f, 0f, 0.666f, 0.5f), Rect(0.666f, 0f, 1f, 0.5f),
                 Rect(0f, 0.5f, 0.333f, 1f), Rect(0.333f, 0.5f, 0.666f, 1f), Rect(0.666f, 0.5f, 1f, 1f)
             )))
-            list.add(CollageLayout("Hero Bento", listOf(
+            list.add(CollageLayout(R.string.collage_layout_hero_bento, listOf(
                 Rect(0f, 0f, 0.666f, 0.666f), Rect(0.666f, 0f, 1f, 0.333f), Rect(0.666f, 0.333f, 1f, 0.666f),
                 Rect(0f, 0.666f, 0.333f, 1f), Rect(0.333f, 0.666f, 0.666f, 1f), Rect(0.666f, 0.666f, 1f, 1f)
             )))
-            list.add(CollageLayout("1-2-3", listOf(
+            list.add(CollageLayout(R.string.collage_layout_one_two_three, listOf(
                 Rect(0f, 0f, 1f, 0.36f),
                 Rect(0f, 0.36f, 0.5f, 0.68f), Rect(0.5f, 0.36f, 1f, 0.68f),
                 Rect(0f, 0.68f, 0.333f, 1f), Rect(0.333f, 0.68f, 0.666f, 1f), Rect(0.666f, 0.68f, 1f, 1f)
             )))
-            list.add(CollageLayout("Columns", (0 until 6).map { Rect(it / 6f, 0f, (it + 1) / 6f, 1f) }))
+            list.add(CollageLayout(R.string.collage_layout_columns, (0 until 6).map { Rect(it / 6f, 0f, (it + 1) / 6f, 1f) }))
         }
         else -> {
             val cols = if (itemCount <= 8) 4 else 3
@@ -341,7 +371,7 @@ fun getLayoutPresets(itemCount: Int): List<CollageLayout> {
                 val rowItems = if (r == rows - 1 && itemCount % cols != 0) itemCount % cols else cols
                 Rect(c.toFloat() / rowItems, r.toFloat() / rows, (c + 1).toFloat() / rowItems, (r + 1).toFloat() / rows)
             }
-            list.add(CollageLayout("Grid", grid))
+            list.add(CollageLayout(R.string.collage_layout_grid, grid))
 
             val remaining = itemCount - 1
             val rightCols = 2
@@ -356,15 +386,15 @@ fun getLayoutPresets(itemCount: Int): List<CollageLayout> {
                     (r + 1).toFloat() / rightRows
                 )
             }
-            list.add(CollageLayout("Hero Left", heroLeft))
+            list.add(CollageLayout(R.string.collage_layout_hero_left, heroLeft))
 
             val topHalf = itemCount / 2
             val bottomHalf = itemCount - topHalf
             val topBounds = (0 until topHalf).map { i -> Rect(i.toFloat() / topHalf, 0f, (i + 1).toFloat() / topHalf, 0.5f) }
             val bottomBounds = (0 until bottomHalf).map { i -> Rect(i.toFloat() / bottomHalf, 0.5f, (i + 1).toFloat() / bottomHalf, 1f) }
-            list.add(CollageLayout("Split Rows", topBounds + bottomBounds))
+            list.add(CollageLayout(R.string.collage_layout_split_rows, topBounds + bottomBounds))
 
-            list.add(CollageLayout("Columns", (0 until itemCount).map { idx ->
+            list.add(CollageLayout(R.string.collage_layout_columns, (0 until itemCount).map { idx ->
                 val w = 1f / itemCount
                 Rect(idx * w, 0f, (idx + 1) * w, 1f)
             }))
@@ -416,10 +446,10 @@ fun CollageScreen(
     var borderWidth by remember { mutableFloatStateOf(CollageStyle.MODERN.defaultBorderWidth) }
     var activeFrameParam by remember { mutableStateOf(FrameParameter.GAP) }
 
-    val defaultBg = remember { CollageBackground.Solid(Color(0xFFF6F2EA), "Paper") }
+    val defaultBg = remember { CollageBackground.Solid(Color(0xFFF6F2EA), "paper", R.string.studio_bg_paper) }
     var selectedBackground by remember { mutableStateOf<CollageBackground>(defaultBg) }
 
-    var selectedRatioLabel by remember { mutableStateOf("1:1") }
+    var selectedRatioKey by remember { mutableStateOf("1:1") }
     var ratioValue by remember { mutableFloatStateOf(1f) }
     var activeTab by remember { mutableStateOf(CollageEditTab.STYLE) }
     var isSaving by remember { mutableStateOf(false) }
@@ -433,9 +463,9 @@ fun CollageScreen(
         cornerRadius = style.defaultCorner
         borderWidth = style.defaultBorderWidth
         selectedBackground = when (style) {
-            CollageStyle.FILM -> CollageBackground.Solid(Color(0xFF101113), "Cinema")
-            CollageStyle.POLAROID -> CollageBackground.Solid(Color(0xFFF4EFE6), "Warm Paper")
-            CollageStyle.SCRAPBOOK -> CollageBackground.Pattern(Color(0xFFF7F3EB), Color(0x26000000), false, "Dot Grid")
+            CollageStyle.FILM -> CollageBackground.Solid(Color(0xFF101113), "cinema", R.string.studio_bg_cinema)
+            CollageStyle.POLAROID -> CollageBackground.Solid(Color(0xFFF4EFE6), "warm_paper", R.string.studio_bg_warm_paper)
+            CollageStyle.SCRAPBOOK -> CollageBackground.Pattern(Color(0xFFF7F3EB), Color(0x26000000), false, "dot_grid", R.string.studio_bg_dot_grid)
             else -> selectedBackground
         }
     }
@@ -505,7 +535,7 @@ fun CollageScreen(
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_ms_thin_close),
-                            contentDescription = "Cancel",
+                            contentDescription = stringResource(R.string.action_cancel),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp)
                         )
@@ -540,7 +570,7 @@ fun CollageScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_ms_thin_undo),
-                                    contentDescription = "Undo",
+                                    contentDescription = stringResource(R.string.editor_action_undo),
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -570,7 +600,7 @@ fun CollageScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_ms_thin_redo),
-                                    contentDescription = "Redo",
+                                    contentDescription = stringResource(R.string.editor_action_redo),
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -594,7 +624,7 @@ fun CollageScreen(
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_ms_thin_refresh),
-                                contentDescription = "Shuffle photos",
+                                contentDescription = stringResource(R.string.collage_shuffle),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -624,7 +654,7 @@ fun CollageScreen(
                             ) {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(R.drawable.ic_ms_add),
-                                    contentDescription = "Add Photo",
+                                    contentDescription = stringResource(R.string.collage_add_photo),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -658,14 +688,14 @@ fun CollageScreen(
                                         background = selectedBackground
                                     )
                                     withContext(Dispatchers.Main) {
-                                        Toast.makeText(context, "Collage saved to gallery!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.collage_saved), Toast.LENGTH_SHORT).show()
                                         isSaving = false
                                         onBack()
                                     }
                                 } catch (e: Exception) {
                                     e.printStackTrace()
                                     withContext(Dispatchers.Main) {
-                                        Toast.makeText(context, "Error saving: ${e.message}", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.collage_error_saving, e.message ?: ""), Toast.LENGTH_SHORT).show()
                                         isSaving = false
                                     }
                                 }
@@ -684,11 +714,11 @@ fun CollageScreen(
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_ms_thin_save),
-                                contentDescription = "Save",
+                                contentDescription = stringResource(R.string.action_save),
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Save",
+                                text = stringResource(R.string.action_save),
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                             )
                         }
@@ -711,7 +741,7 @@ fun CollageScreen(
                     ) {
                         ContainedLoadingIndicator(modifier = Modifier.size(56.dp))
                         Text(
-                            text = "Rendering studio collage…",
+                            text = stringResource(R.string.collage_rendering),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -907,11 +937,11 @@ fun CollageScreen(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "Tap another photo to swap",
+                                    text = stringResource(R.string.collage_tap_to_swap),
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
                                 )
                                 IconButton(onClick = { swapSourceIndex = -1 }, modifier = Modifier.size(28.dp)) {
-                                    Icon(ImageVector.vectorResource(R.drawable.ic_ms_close), contentDescription = "Cancel", modifier = Modifier.size(16.dp))
+                                    Icon(ImageVector.vectorResource(R.drawable.ic_ms_close), contentDescription = stringResource(R.string.action_cancel), modifier = Modifier.size(16.dp))
                                 }
                             }
                         }
@@ -947,7 +977,7 @@ fun CollageScreen(
                                             updated[selectedSlotIndex] = activeSlot.copy(rotation = (activeSlot.rotation + 90) % 360)
                                             slotStates = updated
                                         }) {
-                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_rotate_right), contentDescription = "Rotate", modifier = Modifier.size(20.dp))
+                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_rotate_right), contentDescription = stringResource(R.string.action_rotate), modifier = Modifier.size(20.dp))
                                         }
                                     }
                                     item {
@@ -958,7 +988,7 @@ fun CollageScreen(
                                             updated[selectedSlotIndex] = activeSlot.copy(flipHorizontal = !activeSlot.flipHorizontal)
                                             slotStates = updated
                                         }) {
-                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_flip), contentDescription = "Flip", modifier = Modifier.size(20.dp))
+                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_flip), contentDescription = stringResource(R.string.collage_flip), modifier = Modifier.size(20.dp))
                                         }
                                     }
                                     item {
@@ -971,7 +1001,7 @@ fun CollageScreen(
                                         }) {
                                             Icon(
                                                 painter = painterResource(if (activeSlot.isCropFill) R.drawable.ic_ms_thin_crop else R.drawable.ic_ms_thin_open_in_full),
-                                                contentDescription = "Fit or Fill",
+                                                contentDescription = stringResource(R.string.collage_fit_or_fill),
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -985,7 +1015,7 @@ fun CollageScreen(
                                             }) {
                                                 Icon(
                                                     painter = painterResource(R.drawable.ic_ms_thin_unfold_more),
-                                                    contentDescription = "Swap",
+                                                    contentDescription = stringResource(R.string.collage_swap),
                                                     modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = 90f }
                                                 )
                                             }
@@ -999,7 +1029,7 @@ fun CollageScreen(
                                             updated[selectedSlotIndex] = activeSlot.copy(scale = 1f, offsetX = 0f, offsetY = 0f)
                                             slotStates = updated
                                         }) {
-                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_refresh), contentDescription = "Reset Pan/Zoom", modifier = Modifier.size(20.dp))
+                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_refresh), contentDescription = stringResource(R.string.collage_reset_pan_zoom), modifier = Modifier.size(20.dp))
                                         }
                                     }
                                     item {
@@ -1007,7 +1037,7 @@ fun CollageScreen(
                                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             chooserMode = ChooserMode.REPLACE_SLOT
                                         }) {
-                                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_image), contentDescription = "Replace", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_image), contentDescription = stringResource(R.string.collage_replace), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                                         }
                                     }
                                     if (slotStates.size > 2) {
@@ -1021,13 +1051,13 @@ fun CollageScreen(
                                                 selectedSlotIndex = -1
                                                 selectedLayoutIndex = 0
                                             }) {
-                                                Icon(painter = painterResource(R.drawable.ic_ms_thin_delete), contentDescription = "Remove", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                                                Icon(painter = painterResource(R.drawable.ic_ms_thin_delete), contentDescription = stringResource(R.string.stitch_remove), tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
                                             }
                                         }
                                     }
                                     item {
                                         IconButton(onClick = { selectedSlotIndex = -1 }) {
-                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_close), contentDescription = "Done", modifier = Modifier.size(18.dp))
+                                            Icon(painter = painterResource(R.drawable.ic_ms_thin_close), contentDescription = stringResource(R.string.action_done), modifier = Modifier.size(18.dp))
                                         }
                                     }
                                 }
@@ -1087,13 +1117,13 @@ fun CollageScreen(
                                                 StyleMiniPreview(style = style, isSelected = isSelected, modifier = Modifier.size(44.dp))
                                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                     Text(
-                                                        text = style.label,
+                                                        text = stringResource(style.labelRes),
                                                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                                         maxLines = 1
                                                     )
                                                     Text(
-                                                        text = style.subtitle,
+                                                        text = stringResource(style.subtitleRes),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant,
                                                         maxLines = 1,
@@ -1146,7 +1176,7 @@ fun CollageScreen(
                                             }
                                             Spacer(modifier = Modifier.height(6.dp))
                                             Text(
-                                                text = layout.name,
+                                                text = stringResource(layout.labelRes),
                                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
@@ -1190,7 +1220,7 @@ fun CollageScreen(
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
                                                     Text(
-                                                        text = param.label,
+                                                        text = stringResource(param.labelRes),
                                                         style = MaterialTheme.typography.labelMedium.copy(
                                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                                         ),
@@ -1234,20 +1264,20 @@ fun CollageScreen(
 
                             CollageEditTab.BACKGROUND -> {
                                 val bgOptions = listOf(
-                                    CollageBackground.Solid(Color(0xFFF6F2EA), "Paper"),
-                                    CollageBackground.Solid(Color.White, "White"),
-                                    CollageBackground.Solid(Color(0xFF101113), "Cinema"),
-                                    CollageBackground.Solid(Color.Black, "Black"),
-                                    CollageBackground.Pattern(Color(0xFFF7F3EB), Color(0x28000000), false, "Dots"),
-                                    CollageBackground.Pattern(Color(0xFF181A1F), Color(0x28FFFFFF), true, "Blueprint"),
-                                    CollageBackground.Solid(MaterialTheme.colorScheme.primaryContainer, "Primary"),
-                                    CollageBackground.Solid(MaterialTheme.colorScheme.secondaryContainer, "Tonal"),
-                                    CollageBackground.Solid(MaterialTheme.colorScheme.tertiaryContainer, "Accent"),
-                                    CollageBackground.Gradient(Color(0xFFFF8A65), Color(0xFFFFD54F), "Sunset"),
-                                    CollageBackground.Gradient(Color(0xFF4FC3F7), Color(0xFF81C784), "Lagoon"),
-                                    CollageBackground.Gradient(Color(0xFFCE93D8), Color(0xFF90CAF9), "Aurora"),
-                                    CollageBackground.Gradient(Color(0xFF1A237E), Color(0xFF4A148C), "Cosmic"),
-                                    CollageBackground.Gradient(Color(0xFF2E7D32), Color(0xFF80CBC4), "Moss")
+                                    CollageBackground.Solid(Color(0xFFF6F2EA), "paper", R.string.studio_bg_paper),
+                                    CollageBackground.Solid(Color.White, "white", R.string.studio_bg_white),
+                                    CollageBackground.Solid(Color(0xFF101113), "cinema", R.string.studio_bg_cinema),
+                                    CollageBackground.Solid(Color.Black, "black", R.string.studio_bg_black),
+                                    CollageBackground.Pattern(Color(0xFFF7F3EB), Color(0x28000000), false, "dots", R.string.studio_bg_dots),
+                                    CollageBackground.Pattern(Color(0xFF181A1F), Color(0x28FFFFFF), true, "blueprint", R.string.studio_bg_blueprint),
+                                    CollageBackground.Solid(MaterialTheme.colorScheme.primaryContainer, "primary", R.string.studio_bg_primary),
+                                    CollageBackground.Solid(MaterialTheme.colorScheme.secondaryContainer, "tonal", R.string.studio_bg_tonal),
+                                    CollageBackground.Solid(MaterialTheme.colorScheme.tertiaryContainer, "accent", R.string.studio_bg_accent),
+                                    CollageBackground.Gradient(Color(0xFFFF8A65), Color(0xFFFFD54F), "sunset", R.string.studio_bg_sunset),
+                                    CollageBackground.Gradient(Color(0xFF4FC3F7), Color(0xFF81C784), "lagoon", R.string.studio_bg_lagoon),
+                                    CollageBackground.Gradient(Color(0xFFCE93D8), Color(0xFF90CAF9), "aurora", R.string.studio_bg_aurora),
+                                    CollageBackground.Gradient(Color(0xFF1A237E), Color(0xFF4A148C), "cosmic", R.string.studio_bg_cosmic),
+                                    CollageBackground.Gradient(Color(0xFF2E7D32), Color(0xFF80CBC4), "moss", R.string.studio_bg_moss)
                                 )
                                 LazyRow(
                                     modifier = Modifier.fillMaxSize(),
@@ -1295,7 +1325,7 @@ fun CollageScreen(
                                                 }
                                             }
                                             Text(
-                                                text = bg.label,
+                                                text = stringResource(bg.labelRes),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1324,7 +1354,7 @@ fun CollageScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     itemsIndexed(ratios) { _, (label, value) ->
-                                        val isSelected = selectedRatioLabel == label
+                                        val isSelected = selectedRatioKey == label
                                         Surface(
                                             shape = RoundedCornerShape(18.dp),
                                             color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -1332,7 +1362,7 @@ fun CollageScreen(
                                             border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
                                             onClick = {
                                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                selectedRatioLabel = label
+                                                selectedRatioKey = label
                                                 ratioValue = value
                                             }
                                         ) {
@@ -1421,7 +1451,7 @@ fun CollageScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = tab.label,
+                                        text = stringResource(tab.labelRes),
                                         style = MaterialTheme.typography.labelLarge.copy(
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                         ),
@@ -1447,7 +1477,7 @@ fun CollageScreen(
             LocalGalleryChooser(
                 mediaList = imageMedia,
                 maxSelection = maxPick,
-                confirmLabelPrefix = if (isAddMode) "Add" else "Replace",
+                confirmLabelPrefix = if (isAddMode) stringResource(R.string.stitch_add) else stringResource(R.string.collage_replace),
                 onDismiss = { chooserMode = null },
                 onConfirm = { chosenUris: List<Uri> ->
                     pushUndo()
@@ -1631,13 +1661,14 @@ fun LayoutPreviewIcon(
 fun LocalGalleryChooser(
     mediaList: List<CoreMediaEntity>,
     maxSelection: Int,
-    confirmLabelPrefix: String = "Replace",
+    confirmLabelPrefix: String = "",
     onDismiss: () -> Unit,
     onConfirm: (List<Uri>) -> Unit
 ) {
     var selectedUris by remember { mutableStateOf(emptyList<Uri>()) }
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val resolvedConfirmLabel = confirmLabelPrefix.ifBlank { stringResource(R.string.collage_replace) }
 
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -1668,17 +1699,17 @@ fun LocalGalleryChooser(
                             contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
-                        Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_ms_arrow_back), contentDescription = "Back")
+                        Icon(imageVector = ImageVector.vectorResource(R.drawable.ic_ms_arrow_back), contentDescription = stringResource(R.string.action_back))
                     }
                     Column {
                         Text(
-                            text = "Select Photo",
+                            text = stringResource(R.string.collage_select_photo),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1
                         )
                         Text(
-                            text = "Select up to $maxSelection photo${if (maxSelection > 1) "s" else ""}",
+                            text = stringResource(R.string.collage_select_up_to, maxSelection),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1
@@ -1699,7 +1730,7 @@ fun LocalGalleryChooser(
                     )
                 ) {
                     Text(
-                        "$confirmLabelPrefix (${selectedUris.size})",
+                        "$resolvedConfirmLabel (${selectedUris.size})",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         maxLines = 1
                     )
@@ -1712,7 +1743,7 @@ fun LocalGalleryChooser(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "No photos found",
+                        stringResource(R.string.collage_no_photos),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1746,7 +1777,7 @@ fun LocalGalleryChooser(
                                     } else if (selectedUris.size < maxSelection) {
                                         selectedUris = selectedUris + uri
                                     } else {
-                                        Toast.makeText(context, "Max $maxSelection images.", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.collage_max_images, maxSelection), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                         ) {
@@ -2019,12 +2050,12 @@ private suspend fun saveCollageToDevice(
     }
     val resolver = context.contentResolver
     val outputUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-        ?: throw Exception("Failed to create MediaStore entry")
+        ?: throw Exception(context.getString(R.string.collage_error_create_entry))
     resolver.openOutputStream(outputUri)?.use { stream ->
         if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, stream)) {
-            throw Exception("Failed to compress bitmap to output stream")
+            throw Exception(context.getString(R.string.collage_error_compress))
         }
-    } ?: throw Exception("Failed to open output stream")
+    } ?: throw Exception(context.getString(R.string.collage_error_open_stream))
     bitmap.recycle()
 
     val syncWorkRequest = OneTimeWorkRequestBuilder<MediaSyncWorker>().build()

@@ -44,20 +44,20 @@ object ExifStripperHelper {
         val tempRaw = try {
             File.createTempFile("raw_strip_", ".tmp", context.cacheDir)
         } catch (e: Exception) {
-            return@withContext StripResult.Error("Failed to allocate cache storage for stripping", e)
+            return@withContext StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_cache), e)
         }
         val tempClean = try {
             File.createTempFile("clean_strip_", ".tmp", context.cacheDir)
         } catch (e: Exception) {
             tempRaw.delete()
-            return@withContext StripResult.Error("Failed to allocate cache storage for stripping", e)
+            return@withContext StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_cache), e)
         }
 
         try {
             // 1. Copy original source stream to tempRaw
             val inputCopied = copyUriToFile(context, item.uri, tempRaw)
             if (!inputCopied || tempRaw.length() == 0L) {
-                return@withContext StripResult.Error("Failed to read image content from storage")
+                return@withContext StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_read))
             }
 
             // 2. Resolve mime type
@@ -84,7 +84,7 @@ object ExifStripperHelper {
             val targetUri = context.contentResolver.insert(
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 contentValues
-            ) ?: return@withContext StripResult.Error("Failed to create MediaStore entry for clean copy")
+            ) ?: return@withContext StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_create_entry))
 
             // 6. Write clean bytes to the new URI
             val writeSuccess = context.contentResolver.openOutputStream(targetUri)?.use { out ->
@@ -94,7 +94,7 @@ object ExifStripperHelper {
 
             if (!writeSuccess) {
                 context.contentResolver.delete(targetUri, null, null)
-                return@withContext StripResult.Error("Failed to write sanitized image to storage")
+                return@withContext StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_write))
             }
 
             // 7. Clear pending state
@@ -110,7 +110,7 @@ object ExifStripperHelper {
 
             StripResult.Success(newUri = targetUri, isCopy = true)
         } catch (e: Exception) {
-            StripResult.Error("Failed to save clean copy: ${e.localizedMessage ?: "Unknown error"}", e)
+            StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_save, e.localizedMessage ?: context.getString(com.inferno.gallery.R.string.exif_strip_error_unknown)), e)
         } finally {
             tempRaw.delete()
             tempClean.delete()
@@ -124,20 +124,20 @@ object ExifStripperHelper {
         val tempRaw = try {
             File.createTempFile("raw_strip_", ".tmp", context.cacheDir)
         } catch (e: Exception) {
-            return@withContext StripResult.Error("Failed to allocate cache storage for stripping", e)
+            return@withContext StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_cache), e)
         }
         val tempClean = try {
             File.createTempFile("clean_strip_", ".tmp", context.cacheDir)
         } catch (e: Exception) {
             tempRaw.delete()
-            return@withContext StripResult.Error("Failed to allocate cache storage for stripping", e)
+            return@withContext StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_cache), e)
         }
 
         try {
             // 1. Copy original source stream to tempRaw
             val inputCopied = copyUriToFile(context, item.uri, tempRaw)
             if (!inputCopied || tempRaw.length() == 0L) {
-                return@withContext StripResult.Error("Failed to read image content from storage")
+                return@withContext StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_read))
             }
 
             // 2. Resolve mime type
@@ -146,7 +146,7 @@ object ExifStripperHelper {
             // 3. Strip metadata
             val stripped = MetadataStripper.strip(tempRaw, tempClean, mimeType)
             if (!stripped || !tempClean.exists() || tempClean.length() == 0L) {
-                return@withContext StripResult.Error("Metadata stripping is not supported for this file format ($mimeType)")
+                return@withContext StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_unsupported, mimeType))
             }
 
             // 4. Overwrite original file
@@ -164,7 +164,7 @@ object ExifStripperHelper {
             }
 
             if (!writeSuccess) {
-                return@withContext StripResult.Error("Failed to open output stream to overwrite original photo")
+                return@withContext StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_output))
             }
 
             // 5. Update DATE_MODIFIED in MediaStore
@@ -182,9 +182,9 @@ object ExifStripperHelper {
 
             StripResult.Success(newUri = item.uri, isCopy = false)
         } catch (e: SecurityException) {
-            StripResult.Error("Write permission denied for original photo", e)
+            StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_permission), e)
         } catch (e: Exception) {
-            StripResult.Error("Failed to overwrite photo: ${e.localizedMessage ?: "Unknown error"}", e)
+            StripResult.Error(context.getString(com.inferno.gallery.R.string.exif_strip_error_overwrite, e.localizedMessage ?: context.getString(com.inferno.gallery.R.string.exif_strip_error_unknown)), e)
         } finally {
             tempRaw.delete()
             tempClean.delete()

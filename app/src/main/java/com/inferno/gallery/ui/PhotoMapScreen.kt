@@ -56,6 +56,7 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import kotlin.math.*
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.res.stringResource
 import com.inferno.gallery.R
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -69,7 +70,7 @@ data class PhotoCluster(
 )
 
 // Helper to format date headers
-private fun formatGroupHeader(dateAddedSeconds: Long): String {
+private fun formatGroupHeader(dateAddedSeconds: Long, context: android.content.Context): String {
     val timeMs = dateAddedSeconds * 1000L
     val itemDate = java.time.Instant.ofEpochMilli(timeMs)
         .atZone(java.time.ZoneId.systemDefault())
@@ -77,11 +78,11 @@ private fun formatGroupHeader(dateAddedSeconds: Long): String {
     
     val today = java.time.LocalDate.now()
     val yesterday = today.minusDays(1)
-    val formatter = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy", java.util.Locale.getDefault())
+    val formatter = java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy", context.resources.configuration.locales[0] ?: java.util.Locale.getDefault())
     
     return when (itemDate) {
-        today -> "Today"
-        yesterday -> "Yesterday"
+        today -> context.getString(R.string.date_today)
+        yesterday -> context.getString(R.string.date_yesterday)
         else -> itemDate.format(formatter)
     }
 }
@@ -202,7 +203,7 @@ fun PhotoMapScreen(
                     media = media.filter { item ->
                         item.name.lowercase().contains(q) ||
                         (placeNameByMediaId[item.id.toLong()]?.lowercase()?.contains(q) == true) ||
-                        formatGroupHeader(item.dateAdded).lowercase().contains(q)
+                        formatGroupHeader(item.dateAdded, context).lowercase().contains(q)
                     }
                 }
                 media
@@ -218,7 +219,7 @@ fun PhotoMapScreen(
                 val list = mutableListOf<GalleryListItem>()
                 var lastHeader: String? = null
                 filteredMedia.forEach { item ->
-                    val header = formatGroupHeader(item.dateAdded)
+                    val header = formatGroupHeader(item.dateAdded, context)
                     if (header != lastHeader) {
                         list.add(GalleryListItem.Header(title = header, id = item.id))
                         lastHeader = header
@@ -475,7 +476,7 @@ fun PhotoMapScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Places",
+                            text = stringResource(R.string.map_places),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -485,7 +486,7 @@ fun PhotoMapScreen(
                         ) {
                             val placesCount = placesClusters.size
                             Text(
-                                text = "${filteredMedia.size} photos" + if (placesCount > 0) " · $placesCount places" else "",
+                                text = if (placesCount > 0) stringResource(R.string.map_summary_photos_places, filteredMedia.size, placesCount) else stringResource(R.string.map_summary_photos, filteredMedia.size),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -504,7 +505,7 @@ fun PhotoMapScreen(
                                 androidx.compose.material3.FilterChip(
                                     selected = selectedPlace == null,
                                     onClick = { selectedPlace = null },
-                                    label = { Text("All (${geotaggedMedia.size})", style = MaterialTheme.typography.labelMedium) },
+                                    label = { Text(stringResource(R.string.map_all_count, geotaggedMedia.size), style = MaterialTheme.typography.labelMedium) },
                                     shape = com.inferno.gallery.ui.theme.ShapeFull
                                 )
                             }
@@ -637,7 +638,7 @@ fun PhotoMapScreen(
                                 val count = cluster.items.size
                                 val marker = Marker(map)
                                 marker.position = cluster.center
-                                marker.title = "${count} photo${if (count > 1) "s" else ""}"
+                                marker.title = if (count == 1) context.getString(R.string.map_marker_photo_one, count) else context.getString(R.string.map_marker_photo_many, count)
 
                                 val density = context.resources.displayMetrics.density
                                 val firstItem = cluster.items.firstOrNull()
@@ -757,7 +758,7 @@ fun PhotoMapScreen(
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             )
                         ) {
-                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_arrow_back), contentDescription = "Back")
+                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_arrow_back), contentDescription = stringResource(R.string.action_back))
                         }
 
                         // Search bar
@@ -795,7 +796,7 @@ fun PhotoMapScreen(
                                         ) {
                                             Icon(
                                                 ImageVector.vectorResource(R.drawable.ic_ms_close),
-                                                contentDescription = "Clear",
+                                                contentDescription = stringResource(R.string.map_cd_clear),
                                                 modifier = Modifier.size(16.dp),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -803,7 +804,7 @@ fun PhotoMapScreen(
                                     }
                                 } else {
                                     Text(
-                                        "Search places & photos",
+                                        stringResource(R.string.map_search_hint),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -859,7 +860,7 @@ fun PhotoMapScreen(
                                         maxLines = 1,
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
-                                    val dateStr = formatGroupHeader(previewItem.dateAdded)
+                                    val dateStr = formatGroupHeader(previewItem.dateAdded, context)
                                     Text(
                                         text = if (previewPlace != null) "📍 $previewPlace · $dateStr" else dateStr,
                                         style = MaterialTheme.typography.labelSmall,
@@ -894,7 +895,7 @@ fun PhotoMapScreen(
                                         else -> R.drawable.ic_ms_map
                                     }
                                 ),
-                                contentDescription = "Map style",
+                                contentDescription = stringResource(R.string.map_cd_map_style),
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -923,7 +924,7 @@ fun PhotoMapScreen(
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(52.dp)
                         ) {
-                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_my_location), contentDescription = "Re-center", modifier = Modifier.size(24.dp))
+                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_my_location), contentDescription = stringResource(R.string.map_cd_recenter), modifier = Modifier.size(24.dp))
                         }
                     }
                 }

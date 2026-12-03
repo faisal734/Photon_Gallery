@@ -234,7 +234,7 @@ fun PinnedAlbumsScreen(
                     key = { "pinned_${it.bucketName}" }
                 ) { bucket ->
                     val displayBucketName = when (bucket.bucketName) {
-                        "Screenrecordings", "Screenrecords", "ScreenRecord" -> "Screen recordings"
+                        "Screenrecordings", "Screenrecords", "ScreenRecord" -> stringResource(R.string.album_screen_recordings)
                         else -> bucket.bucketName
                     }
                     var showCardMenu by remember { mutableStateOf(false) }
@@ -285,7 +285,7 @@ fun PinnedAlbumsScreen(
                             onTogglePin = {
                                 galleryViewModel.togglePinAlbum(bucket.bucketName) { success ->
                                     if (!success) {
-                                        Toast.makeText(context, "Unable to unpin album", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.album_unpin_failed), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             },

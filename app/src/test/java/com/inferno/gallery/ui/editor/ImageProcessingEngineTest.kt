@@ -57,8 +57,8 @@ class ImageProcessingEngineTest {
                 assertEquals(100f, tool.maxValue, epsilon)
                 assertEquals(0f, tool.defaultValue, epsilon)
             }
-            assertTrue("Label must not be empty", tool.label.isNotBlank())
-            assertTrue("Description must not be empty", tool.description.isNotBlank())
+            assertTrue("Label resource must be valid", tool.labelRes != 0)
+            assertTrue("Description resource must be valid", tool.descriptionRes != 0)
             assertTrue("Icon resource must be valid", tool.iconRes != 0)
         }
     }

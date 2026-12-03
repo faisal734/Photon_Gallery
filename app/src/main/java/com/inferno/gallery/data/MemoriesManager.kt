@@ -31,7 +31,8 @@ object MemoriesManager {
         mediaDao: MediaDao,
         excludedFolders: Set<String> = emptySet(),
         favoriteIds: Set<String> = emptySet(),
-        uriResolver: ((uriString: String, filePath: String) -> Uri)? = null
+        uriResolver: ((uriString: String, filePath: String) -> Uri)? = null,
+        context: android.content.Context? = null
     ): List<MemoryDayGroup> = withContext(Dispatchers.IO) {
         val calendar = Calendar.getInstance()
         val currentYear = calendar.get(Calendar.YEAR)
@@ -87,13 +88,13 @@ object MemoriesManager {
 
                         val title = if (isExactDay) {
                             when (yearsAgo) {
-                                1 -> "1 Year Ago Today"
-                                else -> "$yearsAgo Years Ago Today"
+                                1 -> context?.getString(com.inferno.gallery.R.string.memory_one_year_today) ?: "1 Year Ago Today"
+                                else -> context?.getString(com.inferno.gallery.R.string.memory_years_ago_today, yearsAgo) ?: "$yearsAgo Years Ago Today"
                             }
                         } else {
                             when (yearsAgo) {
-                                1 -> "1 Year Ago This Week"
-                                else -> "$yearsAgo Years Ago This Week"
+                                1 -> context?.getString(com.inferno.gallery.R.string.memory_one_year_week) ?: "1 Year Ago This Week"
+                                else -> context?.getString(com.inferno.gallery.R.string.memory_years_ago_week, yearsAgo) ?: "$yearsAgo Years Ago This Week"
                             }
                         }
 
@@ -146,11 +147,15 @@ object MemoriesManager {
 
                         val monthName = monthNameFormat.format(sampleDate)
                         val title = if (yearsAgo == 1) {
-                            "$monthName Last Year"
+                            context?.getString(com.inferno.gallery.R.string.memory_month_last_year, monthName) ?: "$monthName Last Year"
                         } else {
                             "$monthName $year"
                         }
-                        val formattedDate = "$yearsAgo ${if (yearsAgo == 1) "year" else "years"} ago"
+                        val formattedDate = if (yearsAgo == 1) {
+                            context?.getString(com.inferno.gallery.R.string.memory_year_ago, yearsAgo) ?: "$yearsAgo year ago"
+                        } else {
+                            context?.getString(com.inferno.gallery.R.string.memory_years_ago, yearsAgo) ?: "$yearsAgo years ago"
+                        }
 
                         finalMemoryGroups.add(
                             MemoryDayGroup(
@@ -210,9 +215,9 @@ object MemoriesManager {
                     val formattedMonthYear = monthYearFormat.format(sampleDate)
                     val title = when {
                         !isGeneralFolder && !topBucket.isNullOrBlank() -> "$topBucket · $formattedMonthYear"
-                        yearsAgo > 1 -> "Flashback: $formattedMonthYear"
-                        yearsAgo == 1 -> "${monthNameFormat.format(sampleDate)} Last Year"
-                        else -> "Moments from $formattedMonthYear"
+                        yearsAgo > 1 -> context?.getString(com.inferno.gallery.R.string.memory_flashback, formattedMonthYear) ?: "Flashback: $formattedMonthYear"
+                        yearsAgo == 1 -> context?.getString(com.inferno.gallery.R.string.memory_month_last_year, monthNameFormat.format(sampleDate)) ?: "${monthNameFormat.format(sampleDate)} Last Year"
+                        else -> context?.getString(com.inferno.gallery.R.string.memory_moments_from, formattedMonthYear) ?: "Moments from $formattedMonthYear"
                     }
                     if (!seenArchiveKeys.add(title)) continue
                     val formattedDate = formattedMonthYear
@@ -250,7 +255,7 @@ object MemoriesManager {
                     key = "memory_recent_highlights",
                     year = currentYear,
                     yearsAgo = 0,
-                    title = "Recent Highlights",
+                    title = context?.getString(com.inferno.gallery.R.string.memory_recent_highlights) ?: "Recent Highlights",
                     formattedDate = monthYearFormat.format(Date(sampleDateMs)),
                     coverItem = coverItem,
                     items = galleryItems.take(20),
@@ -273,7 +278,7 @@ object MemoriesManager {
                         key = "memory_fallback_recent_general",
                         year = currentYear,
                         yearsAgo = 0,
-                        title = "Recent Highlights",
+                        title = context?.getString(com.inferno.gallery.R.string.memory_recent_highlights) ?: "Recent Highlights",
                         formattedDate = monthYearFormat.format(Date(sampleDateMs)),
                         coverItem = coverItem,
                         items = galleryItems.take(20),

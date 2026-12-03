@@ -2,6 +2,7 @@
 
 package com.inferno.gallery.ui.people
 
+import com.inferno.gallery.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -52,7 +54,7 @@ fun NamePersonDialog(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         title = {
             Text(
-                text = if (initialName.isNullOrBlank()) "Name this person" else "Rename person",
+                text = if (initialName.isNullOrBlank()) stringResource(R.string.name_person_title) else stringResource(R.string.rename_person_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -63,7 +65,7 @@ fun NamePersonDialog(
                 verticalArrangement = Arrangement.spacedBy(SpacingTokens.S)
             ) {
                 Text(
-                    text = "Give this person a name to quickly search and organize their photos.",
+                    text = stringResource(R.string.name_person_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -72,7 +74,7 @@ fun NamePersonDialog(
                     onValueChange = { nameText = it },
                     placeholder = {
                         Text(
-                            text = "e.g. Alex, Mom, Sarah",
+                            text = stringResource(R.string.name_person_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )
@@ -104,7 +106,7 @@ fun NamePersonDialog(
                 )
             ) {
                 Text(
-                    text = "Save",
+                    text = stringResource(R.string.action_save),
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -115,7 +117,7 @@ fun NamePersonDialog(
                 shape = MaterialTheme.shapes.extraLarge
             ) {
                 Text(
-                    text = "Cancel",
+                    text = stringResource(R.string.action_cancel),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

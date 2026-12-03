@@ -318,7 +318,7 @@ private fun CropCarouselView(
             val hasCustomAspect = cropState.aspectOption != AspectRatioOption.FREEFORM ||
                     cropState.cropRect != androidx.compose.ui.geometry.Rect(0f, 0f, 1f, 1f)
             CropToolTile(
-                label = cropState.aspectOption.label,
+                label = stringResource(cropState.aspectOption.labelRes),
                 iconRes = R.drawable.ic_ms_thin_crop,
                 isActive = hasCustomAspect,
                 hasActiveDot = hasCustomAspect,
@@ -413,9 +413,9 @@ private fun CropCarouselView(
                 // Center indicator badge
                 Text(
                     text = if (cropState.aspectOption != AspectRatioOption.FREEFORM) {
-                        cropState.aspectOption.label
+                        stringResource(cropState.aspectOption.labelRes)
                     } else if (cropState.isModified) {
-                        "Cropped"
+                        stringResource(R.string.editor_crop_cropped)
                     } else {
                         stringResource(R.string.editor_tab_crop)
                     },
@@ -620,7 +620,7 @@ private fun PerspectiveSubModeView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Perspective",
+                text = stringResource(R.string.editor_crop_perspective),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -703,7 +703,7 @@ private fun PerspectiveAxisToggle(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Vertical",
+                        text = stringResource(R.string.editor_crop_vertical),
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = if (isVert) FontWeight.Bold else FontWeight.Medium
                         ),
@@ -736,7 +736,7 @@ private fun PerspectiveAxisToggle(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Horizontal",
+                        text = stringResource(R.string.editor_crop_horizontal),
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = if (isHoriz) FontWeight.Bold else FontWeight.Medium
                         ),
@@ -785,7 +785,7 @@ private fun SubModeActionButtons(
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_ms_thin_close),
-                contentDescription = "Cancel",
+                contentDescription = stringResource(R.string.editor_action_cancel),
                 modifier = Modifier.size(22.dp)
             )
         }
@@ -802,7 +802,7 @@ private fun SubModeActionButtons(
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_ms_thin_check),
-                contentDescription = "Apply",
+                contentDescription = stringResource(R.string.editor_apply),
                 modifier = Modifier.size(22.dp)
             )
         }
@@ -846,12 +846,12 @@ fun AspectRatioPickerSheet(
             ) {
                 Column {
                     Text(
-                        text = "Aspect ratio",
+                        text = stringResource(R.string.editor_crop_aspect_ratio),
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Choose crop dimensions",
+                        text = stringResource(R.string.editor_crop_choose_dimensions),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -902,7 +902,7 @@ fun AspectRatioPickerSheet(
                         // Label and description
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = option.label,
+                                text = stringResource(option.labelRes),
                                 style = MaterialTheme.typography.bodyLarge.copy(
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 ),
@@ -910,10 +910,13 @@ fun AspectRatioPickerSheet(
                                        else MaterialTheme.colorScheme.onSurface
                             )
                             val subtitle = when (option) {
-                                AspectRatioOption.FREEFORM -> "Unconstrained freeform"
-                                AspectRatioOption.ORIGINAL -> "Match photo original aspect"
-                                AspectRatioOption.SQUARE -> "1:1 Square"
-                                else -> "Fixed ${option.label}"
+                                AspectRatioOption.FREEFORM -> stringResource(R.string.crop_aspect_freeform_desc)
+                                AspectRatioOption.ORIGINAL -> stringResource(R.string.crop_aspect_original_desc)
+                                AspectRatioOption.SQUARE -> stringResource(R.string.crop_aspect_square_desc)
+                                else -> stringResource(
+                                    R.string.crop_aspect_fixed_desc,
+                                    stringResource(option.labelRes)
+                                )
                             }
                             Text(
                                 text = subtitle,
@@ -926,7 +929,7 @@ fun AspectRatioPickerSheet(
                         if (isSelected) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_ms_thin_check),
-                                contentDescription = "Selected",
+                                contentDescription = stringResource(R.string.editor_selected),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(22.dp)
                             )

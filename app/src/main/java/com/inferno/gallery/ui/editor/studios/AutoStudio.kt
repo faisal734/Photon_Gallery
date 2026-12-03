@@ -44,10 +44,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
 import com.inferno.gallery.R
 import com.inferno.gallery.ui.editor.engine.ImageProcessingEngine
 import com.inferno.gallery.ui.editor.model.TuneValues
@@ -58,14 +60,14 @@ import kotlinx.coroutines.withContext
  * 4 signature auto suggestions.
  */
 enum class AutoSuggestionType(
-    val title: String,
-    val subtitle: String,
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val subtitleRes: Int,
     @param:DrawableRes val iconRes: Int
 ) {
-    ENHANCE("Enhance", "Auto levels & balance", R.drawable.ic_ms_thin_auto_fix_high),
-    DYNAMIC("Dynamic", "Shadow lift & vibrance", R.drawable.ic_ms_thin_motion_photos_on),
-    WARM("Warm", "Warmth & saturation", R.drawable.ic_ms_thin_wb_twilight),
-    COOL("Cool", "Cool tint & contrast", R.drawable.ic_ms_thin_cloud)
+    ENHANCE(R.string.auto_enhance, R.string.auto_enhance_sub, R.drawable.ic_ms_thin_auto_fix_high),
+    DYNAMIC(R.string.auto_dynamic, R.string.auto_dynamic_sub, R.drawable.ic_ms_thin_motion_photos_on),
+    WARM(R.string.auto_warm, R.string.auto_warm_sub, R.drawable.ic_ms_thin_wb_twilight),
+    COOL(R.string.auto_cool, R.string.auto_cool_sub, R.drawable.ic_ms_thin_cloud)
 }
 
 /**
@@ -325,7 +327,7 @@ fun AutoStudio(
                 contentPadding = PaddingValues(horizontal = 28.dp, vertical = 10.dp)
             ) {
                 Text(
-                    text = "Done",
+                    text = stringResource(R.string.editor_action_done),
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                 )
             }
@@ -395,7 +397,7 @@ private fun AutoSuggestionCard(
             if (previewBitmap != null) {
                 Image(
                     bitmap = previewBitmap.asImageBitmap(),
-                    contentDescription = suggestion.type.title,
+                    contentDescription = stringResource(suggestion.type.titleRes),
                     contentScale = ContentScale.Crop,
                     colorFilter = ColorFilter.colorMatrix(matrix),
                     modifier = Modifier.fillMaxSize()
@@ -419,7 +421,7 @@ private fun AutoSuggestionCard(
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_ms_thin_check),
-                        contentDescription = "Applied",
+                        contentDescription = stringResource(R.string.editor_applied),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier
                             .padding(3.dp)
@@ -447,7 +449,7 @@ private fun AutoSuggestionCard(
             )
 
             Text(
-                text = suggestion.type.title,
+                text = stringResource(suggestion.type.titleRes),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                 ),

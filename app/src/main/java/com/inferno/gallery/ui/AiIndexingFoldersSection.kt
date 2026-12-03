@@ -113,11 +113,11 @@ fun AiIndexingFoldersSection(
         AlertDialog(
             onDismissRequest = { showPurgeConfirmDialog = false },
             title = {
-                Text("Remove skipped folder data?", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.ai_purge_title), style = MaterialTheme.typography.titleLarge)
             },
             text = {
                 Text(
-                    "Clear ${excludedDataSummary.totalCount} old AI search, face, and text index entries from skipped folders. Your photos and videos stay untouched on device storage.",
+                    stringResource(R.string.ai_purge_desc, excludedDataSummary.totalCount),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -129,7 +129,7 @@ fun AiIndexingFoldersSection(
                     }
                 ) {
                     Text(
-                        "Remove",
+                        stringResource(R.string.ai_remove),
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -148,9 +148,9 @@ fun AiIndexingFoldersSection(
         smartEligiblePhotos == faceEligiblePhotos &&
         faceEligiblePhotos == ocrEligiblePhotos
     ) {
-        "Scanning $smartEligiblePhotos of $totalPhotosInLibrary photos"
+        stringResource(R.string.ai_summary_uniform, smartEligiblePhotos, totalPhotosInLibrary)
     } else {
-        "Search: $smartEligiblePhotos · Faces: $faceEligiblePhotos · Text: $ocrEligiblePhotos photos"
+        stringResource(R.string.ai_summary_split, smartEligiblePhotos, faceEligiblePhotos, ocrEligiblePhotos)
     }
 
     SettingsGroupCard(
@@ -170,7 +170,7 @@ fun AiIndexingFoldersSection(
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Turn folders off to reduce battery & storage load. Tap any folder to choose Search, Faces, or Text separately.",
+                            text = stringResource(R.string.ai_intro),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -184,13 +184,13 @@ fun AiIndexingFoldersSection(
                             onClick = { onSetAllFoldersSelection(true) },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Scan All")
+                            Text(stringResource(R.string.ai_scan_all))
                         }
                         OutlinedButton(
                             onClick = { onSetAllFoldersSelection(false) },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Skip All")
+                            Text(stringResource(R.string.ai_skip_all))
                         }
                     }
                 }
@@ -201,7 +201,7 @@ fun AiIndexingFoldersSection(
     // ── Card 2: Folders Checklist ──
     if (mergedFolders.isEmpty()) {
         SettingsGroupCard(
-            title = "Folders",
+            title = stringResource(R.string.ai_folders_title),
             items = listOf(
                 {
                     SettingsRow(
@@ -244,7 +244,7 @@ fun AiIndexingFoldersSection(
                             Box(modifier = Modifier.weight(1f)) {
                                 if (searchQuery.isEmpty()) {
                                     Text(
-                                        text = "Find a folder (e.g. WhatsApp, Camera)…",
+                                        text = stringResource(R.string.ai_search_hint),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
@@ -269,7 +269,7 @@ fun AiIndexingFoldersSection(
                                 ) {
                                     Icon(
                                         imageVector = ImageVector.vectorResource(R.drawable.ic_ms_close),
-                                        contentDescription = "Clear",
+                                        contentDescription = stringResource(R.string.ai_clear_cd),
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -287,7 +287,7 @@ fun AiIndexingFoldersSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "$activeFolderCount of ${mergedFolders.size} active",
+                        text = stringResource(R.string.ai_active, activeFolderCount, mergedFolders.size),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -295,12 +295,12 @@ fun AiIndexingFoldersSection(
                         FilterChip(
                             selected = sortByCount,
                             onClick = { sortByCount = true },
-                            label = { Text("Most photos", style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(stringResource(R.string.ai_most_photos), style = MaterialTheme.typography.labelSmall) }
                         )
                         FilterChip(
                             selected = !sortByCount,
                             onClick = { sortByCount = false },
-                            label = { Text("A–Z", style = MaterialTheme.typography.labelSmall) }
+                            label = { Text(stringResource(R.string.ai_az), style = MaterialTheme.typography.labelSmall) }
                         )
                     }
                 }
@@ -310,8 +310,8 @@ fun AiIndexingFoldersSection(
         if (displayedFolders.isEmpty()) {
             folderItems.add {
                 SettingsRow(
-                    title = "No matching folders",
-                    subtitle = "Try another keyword"
+                    title = stringResource(R.string.ai_no_matching),
+                    subtitle = stringResource(R.string.ai_try_another)
                 )
             }
         } else {
@@ -327,13 +327,13 @@ fun AiIndexingFoldersSection(
                 val isEnabled = !hiddenByGallery
 
                 val statusLabel = when {
-                    hiddenByGallery -> "Hidden in Gallery"
-                    allOn -> "Will scan"
-                    !anyOn -> "Skipped"
+                    hiddenByGallery -> stringResource(R.string.ai_hidden_gallery)
+                    allOn -> stringResource(R.string.ai_will_scan)
+                    !anyOn -> stringResource(R.string.ai_skipped)
                     else -> buildList {
-                        if (smartOn) add("Search")
-                        if (faceOn) add("Faces")
-                        if (ocrOn) add("Text")
+                        if (smartOn) add(stringResource(R.string.ai_search))
+                        if (faceOn) add(stringResource(R.string.ai_faces))
+                        if (ocrOn) add(stringResource(R.string.ai_text))
                     }.joinToString(" · ")
                 }
 
@@ -390,7 +390,7 @@ fun AiIndexingFoldersSection(
                                             imageVector = ImageVector.vectorResource(
                                                 if (isExpanded) R.drawable.ic_ms_keyboard_arrow_up else R.drawable.ic_ms_keyboard_arrow_down
                                             ),
-                                            contentDescription = if (isExpanded) "Collapse options" else "Choose AI features",
+                                            contentDescription = if (isExpanded) stringResource(R.string.ai_collapse_options) else stringResource(R.string.ai_choose_features),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -398,7 +398,7 @@ fun AiIndexingFoldersSection(
                                 }
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "$photoCount photo${if (photoCount != 1) "s" else ""} · $statusLabel",
+                                    text = if (photoCount == 1) stringResource(R.string.ai_photo_count_one, photoCount, statusLabel) else stringResource(R.string.ai_photo_count_many, photoCount, statusLabel),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (!allOn && anyOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -432,7 +432,7 @@ fun AiIndexingFoldersSection(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "Process with:",
+                                    text = stringResource(R.string.ai_process_with),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -441,21 +441,21 @@ fun AiIndexingFoldersSection(
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     FolderFeatureChip(
-                                        label = "Search",
+                                        label = stringResource(R.string.ai_search),
                                         selected = smartOn,
                                         onClick = {
                                             onSetFolderIncluded(AiIndexingFeature.SMART_SEARCH, folderName, !smartOn)
                                         }
                                     )
                                     FolderFeatureChip(
-                                        label = "Faces",
+                                        label = stringResource(R.string.ai_faces),
                                         selected = faceOn,
                                         onClick = {
                                             onSetFolderIncluded(AiIndexingFeature.FACE_RECOGNITION, folderName, !faceOn)
                                         }
                                     )
                                     FolderFeatureChip(
-                                        label = "Text",
+                                        label = stringResource(R.string.ai_text),
                                         selected = ocrOn,
                                         onClick = {
                                             onSetFolderIncluded(AiIndexingFeature.OCR_TEXT, folderName, !ocrOn)
@@ -470,7 +470,7 @@ fun AiIndexingFoldersSection(
         }
 
         SettingsGroupCard(
-            title = "Folders",
+            title = stringResource(R.string.ai_folders_title),
             items = folderItems
         )
     }
@@ -480,8 +480,8 @@ fun AiIndexingFoldersSection(
 
     footerItems.add {
         SwitchSettingItem(
-            title = "Auto-scan new folders",
-            subtitle = "Automatically process newly created folders",
+            title = stringResource(R.string.ai_auto_scan),
+            subtitle = stringResource(R.string.ai_auto_scan_sub),
             icon = ImageVector.vectorResource(R.drawable.ic_ms_auto_fix_high),
             checked = autoScanNewFolders,
             onCheckedChange = { enabled -> onSetAutoScanNewFolders(enabled, mergedFolders) }
@@ -490,12 +490,12 @@ fun AiIndexingFoldersSection(
 
     footerItems.add {
         val galleryHiddenSub = if (galleryExcluded.isEmpty()) {
-            "Also ignore folders hidden in Excluded Folders"
+            stringResource(R.string.ai_skip_hidden_none)
         } else {
-            "Ignore ${galleryExcluded.size} folder${if (galleryExcluded.size != 1) "s" else ""} hidden from gallery"
+            if (galleryExcluded.size == 1) stringResource(R.string.ai_skip_hidden_one, galleryExcluded.size) else stringResource(R.string.ai_skip_hidden_many, galleryExcluded.size)
         }
         SwitchSettingItem(
-            title = "Skip gallery hidden folders",
+            title = stringResource(R.string.ai_skip_gallery_hidden),
             subtitle = galleryHiddenSub,
             icon = ImageVector.vectorResource(R.drawable.ic_ms_folder_off),
             checked = aiConfig.respectGalleryExcluded,
@@ -506,8 +506,8 @@ fun AiIndexingFoldersSection(
     if (excludedDataSummary.totalCount > 0) {
         footerItems.add {
             ClickableSettingItem(
-                title = "Remove skipped data (${excludedDataSummary.totalCount})",
-                subtitle = "Delete old AI entries from skipped folders",
+                title = stringResource(R.string.ai_remove_skipped, excludedDataSummary.totalCount),
+                subtitle = stringResource(R.string.ai_remove_skipped_sub),
                 icon = ImageVector.vectorResource(R.drawable.ic_ms_cleaning_services),
                 onClick = { showPurgeConfirmDialog = true }
             )
@@ -515,7 +515,7 @@ fun AiIndexingFoldersSection(
     }
 
     SettingsGroupCard(
-        title = "Options",
+        title = stringResource(R.string.ai_options),
         items = footerItems
     )
 }

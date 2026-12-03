@@ -638,31 +638,38 @@ fun CollectionsScreen(
                 val vidTitle = stringResource(R.string.album_videos)
                 val vaultTitle = stringResource(R.string.album_vault)
                 val vaultProtected = stringResource(R.string.vault_status_protected)
+                val favoritesSubtitle = if (favoriteItems.size == 1) stringResource(R.string.collection_photo_one, favoriteItems.size)
+                    else stringResource(R.string.collection_photo_many, favoriteItems.size)
+                val screenshotsSubtitle = if (screenshotsCount == 1) stringResource(R.string.search_album_items_one, screenshotsCount)
+                    else stringResource(R.string.search_album_items_many, screenshotsCount)
+                val videosSubtitle = if (videoCount == 1) stringResource(R.string.collection_clip_one, videoCount)
+                    else stringResource(R.string.collection_clip_many, videoCount)
 
                 val utilities = remember(
                     favoriteItems.size, screenshotsCount, videoCount, vaultItemCount,
-                    favTitle, screenTitle, vidTitle, vaultTitle, vaultProtected
+                    favTitle, screenTitle, vidTitle, vaultTitle, vaultProtected,
+                    favoritesSubtitle, screenshotsSubtitle, videosSubtitle
                 ) {
                     listOf(
                         UtilityItem(
                             title = favTitle,
                             iconRes = R.drawable.ic_ms_star,
                             count = favoriteItems.size,
-                            subtitle = if (favoriteItems.size == 1) "1 photo" else "${favoriteItems.size} photos",
+                            subtitle = favoritesSubtitle,
                             onClick = { onAlbumClick("Favorites") }
                         ),
                         UtilityItem(
                             title = screenTitle,
                             iconRes = R.drawable.ic_ms_aspect_ratio,
                             count = screenshotsCount,
-                            subtitle = if (screenshotsCount == 1) "1 item" else "$screenshotsCount items",
+                            subtitle = screenshotsSubtitle,
                             onClick = { onAlbumClick("Screenshots") }
                         ),
                         UtilityItem(
                             title = vidTitle,
                             iconRes = R.drawable.ic_ms_play_arrow,
                             count = videoCount,
-                            subtitle = if (videoCount == 1) "1 clip" else "$videoCount clips",
+                            subtitle = videosSubtitle,
                             onClick = { onAlbumClick("Videos") }
                         ),
                         UtilityItem(
@@ -677,7 +684,7 @@ fun CollectionsScreen(
                                         if (viewModel.vaultAuthManager.canAuthenticateWithBiometrics(activity)) {
                                             viewModel.vaultAuthManager.authenticate(
                                                 activity = activity,
-                                                negativeButtonText = "Use PIN",
+                                                negativeButtonText = context.getString(R.string.use_pin),
                                                 onSuccess = onNavigateToVault,
                                                 onNegativeButton = onNavigateToVault,
                                                 onFailure = { onNavigateToVault() }

@@ -1,6 +1,7 @@
 package com.inferno.gallery.ui.editor.model
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import com.inferno.gallery.R
 import kotlin.math.abs
 
@@ -9,116 +10,116 @@ import kotlin.math.abs
  * ranges, defaults, icons, and descriptions.
  */
 enum class AdjustTool(
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val minValue: Float,
     val maxValue: Float,
     val defaultValue: Float,
     @param:DrawableRes val iconRes: Int,
-    val description: String
+    @param:StringRes val descriptionRes: Int
 ) {
     BRIGHTNESS(
-        label = "Brightness",
+        labelRes = R.string.editor_adjust_brightness,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_light_mode,
-        description = "Adjust the overall lightness or darkness"
+        descriptionRes = R.string.editor_adjust_brightness_desc
     ),
     CONTRAST(
-        label = "Contrast",
+        labelRes = R.string.editor_adjust_contrast,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_contrast,
-        description = "Adjust the difference between light and dark areas"
+        descriptionRes = R.string.editor_adjust_contrast_desc
     ),
     TONE(
-        label = "Tone",
+        labelRes = R.string.editor_adjust_tone,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_auto_fix_high,
-        description = "Enhance dynamic range and local contrast"
+        descriptionRes = R.string.editor_adjust_tone_desc
     ),
     WHITE_POINT(
-        label = "White point",
+        labelRes = R.string.editor_adjust_white_point,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_circle,
-        description = "Adjust the brightest parts of the image"
+        descriptionRes = R.string.editor_adjust_white_point_desc
     ),
     HIGHLIGHTS(
-        label = "Highlights",
+        labelRes = R.string.editor_adjust_highlights,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_brightness_medium,
-        description = "Recover or boost bright details"
+        descriptionRes = R.string.editor_adjust_highlights_desc
     ),
     SHADOWS(
-        label = "Shadows",
+        labelRes = R.string.editor_adjust_shadows,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_brightness_low,
-        description = "Lighten or deepen dark details"
+        descriptionRes = R.string.editor_adjust_shadows_desc
     ),
     BLACK_POINT(
-        label = "Black point",
+        labelRes = R.string.editor_adjust_black_point,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_circle,
-        description = "Adjust the darkest parts of the image"
+        descriptionRes = R.string.editor_adjust_black_point_desc
     ),
     SATURATION(
-        label = "Saturation",
+        labelRes = R.string.editor_adjust_saturation,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_palette,
-        description = "Make colors more or less vibrant"
+        descriptionRes = R.string.editor_adjust_saturation_desc
     ),
     WARMTH(
-        label = "Warmth",
+        labelRes = R.string.editor_adjust_warmth,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_wb_twilight,
-        description = "Make the image appear warmer or cooler"
+        descriptionRes = R.string.editor_adjust_warmth_desc
     ),
     TINT(
-        label = "Tint",
+        labelRes = R.string.editor_adjust_tint,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_palette,
-        description = "Adjust color balance between magenta and green"
+        descriptionRes = R.string.editor_adjust_tint_desc
     ),
     SKIN_TONE(
-        label = "Skin tone",
+        labelRes = R.string.editor_adjust_skin_tone,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_person,
-        description = "Adjust warmth and exposure specifically for skin tones"
+        descriptionRes = R.string.editor_adjust_skin_tone_desc
     ),
     BLUE_TONE(
-        label = "Blue tone",
+        labelRes = R.string.editor_adjust_blue_tone,
         minValue = -100f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_cloud,
-        description = "Make skies and blues more vivid or softened"
+        descriptionRes = R.string.editor_adjust_blue_tone_desc
     ),
     VIGNETTE(
-        label = "Vignette",
+        labelRes = R.string.editor_adjust_vignette,
         minValue = 0f,
         maxValue = 100f,
         defaultValue = 0f,
         iconRes = R.drawable.ic_ms_thin_center_focus_strong,
-        description = "Darken the edges of the image"
+        descriptionRes = R.string.editor_adjust_vignette_desc
     );
 
     val range: ClosedFloatingPointRange<Float>

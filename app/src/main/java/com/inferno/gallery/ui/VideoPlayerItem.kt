@@ -78,6 +78,7 @@ import java.io.File
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import com.inferno.gallery.R
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -1254,7 +1255,7 @@ fun VideoPlayerItemWithResolvedUri(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_ms_tune),
-                            contentDescription = "Video Controls",
+                            contentDescription = stringResource(R.string.video_controls_title),
                             tint = if (hasCustomSettings) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(20.dp)
                         )
@@ -1312,7 +1313,7 @@ private fun DoubleTapSeekFeedbackPill(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "-${seconds}s",
+                    text = stringResource(R.string.video_seek_back, seconds),
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.Bold,
                         fontFeatureSettings = "tnum"
@@ -1320,7 +1321,7 @@ private fun DoubleTapSeekFeedbackPill(
                 )
             } else {
                 Text(
-                    text = "+${seconds}s",
+                    text = stringResource(R.string.video_seek_forward, seconds),
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.Bold,
                         fontFeatureSettings = "tnum"

@@ -197,7 +197,7 @@ private fun PersonAvatarCard(
                     } else {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_ms_person),
-                            contentDescription = "Person",
+                            contentDescription = stringResource(R.string.people_cd_person),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(32.dp)
                         )

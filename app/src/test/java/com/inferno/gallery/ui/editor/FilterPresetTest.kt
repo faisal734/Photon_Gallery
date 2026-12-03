@@ -39,35 +39,35 @@ class FilterPresetTest {
         assertEquals("Must contain exactly 14 filters", 14, presets.size)
 
         val expectedNames = listOf(
-            "Original",
-            "Lite",
-            "Playa",
-            "Honey",
-            "Isla",
-            "Desert",
-            "Clay",
-            "Palma",
-            "Metro",
-            "Eiffel",
-            "Modena",
-            "Breeze",
-            "Vogue",
-            "Onyx"
+            "ORIGINAL",
+            "LITE",
+            "PLAYA",
+            "HONEY",
+            "ISLA",
+            "DESERT",
+            "CLAY",
+            "PALMA",
+            "METRO",
+            "EIFFEL",
+            "MODENA",
+            "BREEZE",
+            "VOGUE",
+            "ONYX"
         )
-        val actualNames = presets.map { it.label }
+        val actualNames = presets.map { it.name }
         assertEquals(expectedNames, actualNames)
     }
 
     @Test
     fun testEveryPresetHasValid4x5Matrix() {
         for (preset in FilterPreset.entries) {
-            assertEquals("Matrix for ${preset.label} must have 20 elements", 20, preset.matrixArray.size)
+            assertEquals("Matrix for ${preset.name} must have 20 elements", 20, preset.matrixArray.size)
             // Alpha row: indices 15, 16, 17, 18, 19
-            assertEquals("Alpha from R must be 0 for ${preset.label}", 0.0, preset.matrixArray[15].toDouble(), epsilon.toDouble())
-            assertEquals("Alpha from G must be 0 for ${preset.label}", 0.0, preset.matrixArray[16].toDouble(), epsilon.toDouble())
-            assertEquals("Alpha from B must be 0 for ${preset.label}", 0.0, preset.matrixArray[17].toDouble(), epsilon.toDouble())
-            assertEquals("Alpha scale must be 1 for ${preset.label}", 1.0, preset.matrixArray[18].toDouble(), epsilon.toDouble())
-            assertEquals("Alpha offset must be 0 for ${preset.label}", 0.0, preset.matrixArray[19].toDouble(), epsilon.toDouble())
+            assertEquals("Alpha from R must be 0 for ${preset.name}", 0.0, preset.matrixArray[15].toDouble(), epsilon.toDouble())
+            assertEquals("Alpha from G must be 0 for ${preset.name}", 0.0, preset.matrixArray[16].toDouble(), epsilon.toDouble())
+            assertEquals("Alpha from B must be 0 for ${preset.name}", 0.0, preset.matrixArray[17].toDouble(), epsilon.toDouble())
+            assertEquals("Alpha scale must be 1 for ${preset.name}", 1.0, preset.matrixArray[18].toDouble(), epsilon.toDouble())
+            assertEquals("Alpha offset must be 0 for ${preset.name}", 0.0, preset.matrixArray[19].toDouble(), epsilon.toDouble())
         }
     }
 
@@ -107,7 +107,7 @@ class FilterPresetTest {
             for (i in 0 until 20) {
                 val expected = (identity[i] * 0.5f) + (preset.matrixArray[i] * 0.5f)
                 assertEquals(
-                    "Midpoint mismatch for ${preset.label} at index $i",
+                    "Midpoint mismatch for ${preset.name} at index $i",
                     expected.toDouble(),
                     result.values[i].toDouble(),
                     epsilon.toDouble()

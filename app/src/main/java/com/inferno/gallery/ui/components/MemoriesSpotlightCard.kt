@@ -52,6 +52,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -161,7 +162,7 @@ fun MemoriesSpotlightCard(
             ) {
                 // Section Header: Clean "Memories" typography matching timeline date headers
                 Text(
-                    text = "Memories",
+                    text = stringResource(R.string.memories_title),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold
                     ),
@@ -261,7 +262,7 @@ fun MemoriesSpotlightCard(
                             }
                     ) {
                         Text(
-                            text = "Show",
+                            text = stringResource(R.string.memories_show),
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -436,7 +437,7 @@ private fun CompactMemoryReelCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${group.items.size} photos",
+                    text = stringResource(R.string.photo_count_multiple, group.items.size),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
@@ -619,7 +620,7 @@ private fun SpotlightMemoryCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${group.formattedDate} • ${group.items.size} photos",
+                    text = "${group.formattedDate} • ${stringResource(R.string.photo_count_multiple, group.items.size)}",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Medium
                     ),

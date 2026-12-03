@@ -233,7 +233,7 @@ fun PhotonEditorScreen(
         }
         isLoadingBitmap = false
         if (originalBitmap == null) {
-            loadError = "Unable to load image"
+            loadError = context.getString(R.string.editor_load_failed)
         }
     }
 
@@ -261,7 +261,7 @@ fun PhotonEditorScreen(
     var showOverflowMenu by rememberSaveable { mutableStateOf(false) }
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     var isSaving by rememberSaveable { mutableStateOf(false) }
-    var savingMessage by rememberSaveable { mutableStateOf("Saving changes\u2026") }
+    var savingMessage by rememberSaveable { mutableStateOf(context.getString(R.string.editor_saving_changes)) }
     var isComparingOriginal by remember { mutableStateOf(false) }
 
     // Studio-specific active sub-modes
@@ -308,7 +308,7 @@ fun PhotonEditorScreen(
     val handleSave: (Boolean) -> Unit = { overwrite ->
         if (!isSaving) {
             isSaving = true
-            savingMessage = if (overwrite) "Saving changes\u2026" else "Saving copy\u2026"
+            savingMessage = if (overwrite) context.getString(R.string.editor_saving_changes) else context.getString(R.string.editor_saving_copy)
             scope.launch {
                 val result = ImageExportWorker.exportImage(
                     context = context,
@@ -324,14 +324,14 @@ fun PhotonEditorScreen(
                 result.onSuccess { savedUri ->
                     Toast.makeText(
                         context,
-                        if (overwrite) "Saved changes to photo" else "Saved copy to photos",
+                        if (overwrite) context.getString(R.string.editor_saved_changes) else context.getString(R.string.editor_saved_copy),
                         Toast.LENGTH_SHORT
                     ).show()
                     onSaved(savedUri)
                     onBack()
                 }.onFailure { error ->
                     snackbarHostState.showSnackbar(
-                        message = error.localizedMessage ?: "Failed to save photo"
+                        message = error.localizedMessage ?: context.getString(R.string.editor_save_failed)
                     )
                 }
             }
@@ -588,7 +588,7 @@ fun PhotonEditorScreen(
                         // 1. Live Rendered Image
                         Image(
                             bitmap = imgBmp,
-                            contentDescription = "Edited photo",
+                            contentDescription = stringResource(R.string.editor_edited_photo),
                             colorFilter = activeColorFilter,
                             contentScale = ContentScale.FillBounds,
                             modifier = Modifier.fillMaxSize()
@@ -796,12 +796,12 @@ fun PhotonEditorScreen(
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_ms_thin_refresh),
-                                    contentDescription = "Reset zoom",
+                                    contentDescription = stringResource(R.string.editor_reset_zoom),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "${(markupZoom * 100).toInt()}% \u2022 Reset",
+                                    text = stringResource(R.string.editor_zoom_reset, (markupZoom * 100).toInt()),
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -819,7 +819,7 @@ fun PhotonEditorScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = loadError ?: "Failed to open image",
+                            text = loadError ?: stringResource(R.string.editor_open_failed),
                             color = Color.White,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -1087,7 +1087,7 @@ fun PhotonEditorScreen(
 
                     EditorTab.FILTERS -> {
                         val preset = FilterPreset.entries.find {
-                            it.name.equals(toolId, ignoreCase = true) || it.label.equals(toolId, ignoreCase = true)
+                            it.name.equals(toolId, ignoreCase = true)
                         }
                         if (preset != null) {
                             commitSnapshot(currentSnapshot.copy(filterPreset = preset, filterStrength = 100f))
@@ -1128,7 +1128,7 @@ fun PhotonEditorScreen(
                 activeAdjustTool = null
                 cropSubMode = CropSubMode.CAROUSEL
                 activeMarkupTool = null
-                Toast.makeText(context, "Reverted all edits", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.editor_reverted_edits), Toast.LENGTH_SHORT).show()
             }
         )
     }

@@ -36,7 +36,7 @@ class CrashActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val crashReport = intent.getStringExtra(EXTRA_CRASH_REPORT) ?: "No crash data available."
+        val crashReport = intent.getStringExtra(EXTRA_CRASH_REPORT) ?: getString(com.inferno.gallery.R.string.crash_no_data)
         val crashLogPath = intent.getStringExtra(EXTRA_CRASH_LOG_PATH) ?: ""
         android.util.Log.e("PHOTON_CRASH", crashReport)
 
@@ -65,19 +65,19 @@ class CrashActivity : FragmentActivity() {
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_STREAM, uri)
-                    putExtra(Intent.EXTRA_SUBJECT, "Photon Gallery Crash Report")
-                    putExtra(Intent.EXTRA_TEXT, "Crash report attached.\n\nPlease include steps to reproduce if possible.")
+                    putExtra(Intent.EXTRA_SUBJECT, getString(com.inferno.gallery.R.string.crash_report_subject))
+                    putExtra(Intent.EXTRA_TEXT, getString(com.inferno.gallery.R.string.crash_report_attached))
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                startActivity(Intent.createChooser(shareIntent, "Share Crash Log"))
+                startActivity(Intent.createChooser(shareIntent, getString(com.inferno.gallery.R.string.crash_share_chooser)))
             } else {
                 // Fallback: share as text
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_SUBJECT, "Photon Gallery Crash Report")
+                    putExtra(Intent.EXTRA_SUBJECT, getString(com.inferno.gallery.R.string.crash_report_subject))
                     putExtra(Intent.EXTRA_TEXT, report)
                 }
-                startActivity(Intent.createChooser(shareIntent, "Share Crash Log"))
+                startActivity(Intent.createChooser(shareIntent, getString(com.inferno.gallery.R.string.crash_share_chooser)))
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -89,7 +89,7 @@ class CrashActivity : FragmentActivity() {
         val exceptionLine = report.lines()
             .firstOrNull { it.startsWith("Type") }
             ?.substringAfter(": ")
-            ?: "Unknown Crash"
+            ?: getString(com.inferno.gallery.R.string.crash_unknown_crash)
         val messageLine = report.lines()
             .firstOrNull { it.startsWith("Message") }
             ?.substringAfter(": ")
@@ -133,7 +133,7 @@ class CrashActivity : FragmentActivity() {
 
     private fun copyCrashLog(report: String) {
         val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-        val clip = android.content.ClipData.newPlainText("Photon Gallery Crash Log", report)
+        val clip = android.content.ClipData.newPlainText(getString(com.inferno.gallery.R.string.crash_clip_label), report)
         clipboard.setPrimaryClip(clip)
     }
 

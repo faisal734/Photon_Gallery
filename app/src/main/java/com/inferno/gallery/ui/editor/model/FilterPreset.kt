@@ -1,6 +1,8 @@
 package com.inferno.gallery.ui.editor.model
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.ColorMatrix
+import com.inferno.gallery.R
 import android.graphics.ColorMatrix as AndroidColorMatrix
 
 /**
@@ -13,11 +15,11 @@ import android.graphics.ColorMatrix as AndroidColorMatrix
  *   A_r, A_g, A_b, A_a, A_offset ]
  */
 enum class FilterPreset(
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val matrixArray: FloatArray
 ) {
     ORIGINAL(
-        label = "Original",
+        labelRes = R.string.filter_preset_original,
         matrixArray = floatArrayOf(
             1f, 0f, 0f, 0f, 0f,
             0f, 1f, 0f, 0f, 0f,
@@ -27,7 +29,7 @@ enum class FilterPreset(
     ),
 
     LITE(
-        label = "Lite",
+        labelRes = R.string.filter_preset_lite,
         // Subtle exposure lift, slight desaturation, clean film look
         matrixArray = floatArrayOf(
             0.92f, 0.07f, 0.01f, 0f, 8f,
@@ -38,7 +40,7 @@ enum class FilterPreset(
     ),
 
     PLAYA(
-        label = "Playa",
+        labelRes = R.string.filter_preset_playa,
         // Warm golden hour warmth, amber highlights, gentle fade
         matrixArray = floatArrayOf(
             1.08f, 0.02f, 0.00f, 0f, 22f,
@@ -49,7 +51,7 @@ enum class FilterPreset(
     ),
 
     HONEY(
-        label = "Honey",
+        labelRes = R.string.filter_preset_honey,
         // Rich warm tones, deep contrast, honey-tinted midtones
         matrixArray = floatArrayOf(
             1.18f, 0.02f, 0.00f, 0f, -10f,
@@ -60,7 +62,7 @@ enum class FilterPreset(
     ),
 
     ISLA(
-        label = "Isla",
+        labelRes = R.string.filter_preset_isla,
         // Vibrant tropical blues, crisp contrast, saturated greens
         matrixArray = floatArrayOf(
             0.96f, 0.02f, 0.02f, 0f, -5f,
@@ -71,7 +73,7 @@ enum class FilterPreset(
     ),
 
     DESERT(
-        label = "Desert",
+        labelRes = R.string.filter_preset_desert,
         // Muted greens, boosted ochre/sand tones, matte shadows
         matrixArray = floatArrayOf(
             1.06f, 0.06f, 0.00f, 0f, 18f,
@@ -82,7 +84,7 @@ enum class FilterPreset(
     ),
 
     CLAY(
-        label = "Clay",
+        labelRes = R.string.filter_preset_clay,
         // Earthy terracotta reds, softened highlights
         matrixArray = floatArrayOf(
             1.14f, 0.04f, 0.00f, 0f, 14f,
@@ -93,7 +95,7 @@ enum class FilterPreset(
     ),
 
     PALMA(
-        label = "Palma",
+        labelRes = R.string.filter_preset_palma,
         // Clean Mediterranean light, balanced contrast, vivid cyan sky
         matrixArray = floatArrayOf(
             1.02f, 0.01f, 0.00f, 0f, -2f,
@@ -104,7 +106,7 @@ enum class FilterPreset(
     ),
 
     METRO(
-        label = "Metro",
+        labelRes = R.string.filter_preset_metro,
         // Urban cool tones, blue cast in shadows, punchy contrast
         matrixArray = floatArrayOf(
             1.16f, 0.00f, 0.00f, 0f, -18f,
@@ -115,7 +117,7 @@ enum class FilterPreset(
     ),
 
     EIFFEL(
-        label = "Eiffel",
+        labelRes = R.string.filter_preset_eiffel,
         // Classic moody French film, gentle magenta/sepia warmth
         matrixArray = floatArrayOf(
             1.04f, 0.02f, 0.02f, 0f, 16f,
@@ -126,7 +128,7 @@ enum class FilterPreset(
     ),
 
     MODENA(
-        label = "Modena",
+        labelRes = R.string.filter_preset_modena,
         // High contrast, deep blacks, saturated primaries
         matrixArray = floatArrayOf(
             1.28f, -0.04f, -0.04f, 0f, -16f,
@@ -137,7 +139,7 @@ enum class FilterPreset(
     ),
 
     BREEZE(
-        label = "Breeze",
+        labelRes = R.string.filter_preset_breeze,
         // Airy pastel tones, lifted shadows, soft highlight glow
         matrixArray = floatArrayOf(
             0.90f, 0.06f, 0.02f, 0f, 22f,
@@ -148,7 +150,7 @@ enum class FilterPreset(
     ),
 
     VOGUE(
-        label = "Vogue",
+        labelRes = R.string.filter_preset_vogue,
         // Monochrome B&W high fashion contrast, pure whites
         matrixArray = floatArrayOf(
             0.287f, 0.965f, 0.098f, 0f, -24f,
@@ -159,7 +161,7 @@ enum class FilterPreset(
     ),
 
     ONYX(
-        label = "Onyx",
+        labelRes = R.string.filter_preset_onyx,
         // Deep cinematic B&W, heavy shadows, film grain feel
         matrixArray = floatArrayOf(
             0.35f, 0.65f, 0.12f, 0f, -32f,

@@ -77,6 +77,6 @@ object GoogleLensUtils {
             return
         } catch (_: Exception) {}
 
-        Toast.makeText(context, "Google Lens is not installed", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(com.inferno.gallery.R.string.google_lens_not_installed), Toast.LENGTH_SHORT).show()
     }
 }

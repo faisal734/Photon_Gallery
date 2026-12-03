@@ -32,7 +32,7 @@ object PhotoPrintHelper {
     fun printPhoto(context: Context, uri: Uri, jobName: String) {
         val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager
         if (printManager == null) {
-            Toast.makeText(context, "Print service unavailable", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(com.inferno.gallery.R.string.print_service_unavailable), Toast.LENGTH_SHORT).show()
             return
         }
 

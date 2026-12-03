@@ -1,5 +1,6 @@
 package com.inferno.gallery.ui.utils
 
+import com.inferno.gallery.R
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -184,7 +185,7 @@ object ShareUtils {
 
         val hostActivity = findActivity(context)
         // Intent.createChooser automatically migrates target ClipData and URI grant flags.
-        val chooser = Intent.createChooser(intent, "Share via").apply {
+        val chooser = Intent.createChooser(intent, context.getString(R.string.share_via)).apply {
             if (hostActivity == null) {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }

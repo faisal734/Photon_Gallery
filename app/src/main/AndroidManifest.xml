@@ -242,7 +242,7 @@
         <activity
             android:name=".crash.CrashActivity"
             android:exported="false"
-            android:label="Crash Report"
+            android:label="@string/crash_report_activity_label"
             android:theme="@style/Theme.PhotonGallery"
             android:process=":crash"
             android:excludeFromRecents="true"

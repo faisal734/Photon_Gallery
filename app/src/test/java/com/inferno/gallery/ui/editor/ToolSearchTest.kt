@@ -3,6 +3,8 @@ package com.inferno.gallery.ui.editor
 import com.inferno.gallery.ui.editor.model.AdjustTool
 import com.inferno.gallery.ui.editor.model.EditorTab
 import com.inferno.gallery.ui.editor.model.FilterPreset
+import com.inferno.gallery.ui.editor.studios.EditorToolItem
+import com.inferno.gallery.ui.editor.studios.LocalizedEditorTool
 import com.inferno.gallery.ui.editor.studios.ToolSearchCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,6 +13,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ToolSearchTest {
+
+    private val localizedTools = ToolSearchCatalog.ALL_TOOLS.map { tool ->
+        LocalizedEditorTool(
+            item = tool,
+            name = tool.id.replace('_', ' '),
+            description = tool.id.replace('_', ' '),
+            tabLabel = tool.tab.name
+        )
+    }
+
+    private fun filter(query: String, tools: List<LocalizedEditorTool> = localizedTools): List<LocalizedEditorTool> =
+        ToolSearchCatalog.filterTools(query, tools)
 
     @Test
     fun testCatalogHasAllRequiredTools() {
@@ -24,8 +38,8 @@ class ToolSearchTest {
         // 2. All tools have valid non-blank properties
         allTools.forEach { tool ->
             assertFalse("Tool ID must not be blank", tool.id.isBlank())
-            assertFalse("Tool name must not be blank for ${tool.id}", tool.name.isBlank())
-            assertFalse("Tool description must not be blank for ${tool.id}", tool.description.isBlank())
+            assertTrue("Tool name resource must be valid for ${tool.id}", tool.nameRes != 0)
+            assertTrue("Tool description resource must be valid for ${tool.id}", tool.descriptionRes != 0)
             assertTrue("Icon resource must be valid for ${tool.id}", tool.iconRes != 0)
             assertNotNull("Tab must be defined for ${tool.id}", tool.tab)
         }
@@ -98,67 +112,81 @@ class ToolSearchTest {
     @Test
     fun testEmptyOrBlankQueryReturnsAllTools() {
         val all = ToolSearchCatalog.ALL_TOOLS
-        val emptyResult = ToolSearchCatalog.filterTools("")
+        val emptyResult = filter("")
         assertEquals("Empty query should return all tools", all.size, emptyResult.size)
 
-        val blankResult = ToolSearchCatalog.filterTools("   ")
+        val blankResult = filter("   ")
         assertEquals("Blank query should return all tools", all.size, blankResult.size)
     }
 
     @Test
     fun testCaseInsensitiveSearch() {
-        val lowerResults = ToolSearchCatalog.filterTools("brightness")
-        val upperResults = ToolSearchCatalog.filterTools("BRIGHTNESS")
-        val mixedResults = ToolSearchCatalog.filterTools("BriGhtNess")
+        val lowerResults = filter("brightness")
+        val upperResults = filter("BRIGHTNESS")
+        val mixedResults = filter("BriGhtNess")
 
         assertFalse("Search should find Brightness", lowerResults.isEmpty())
         assertEquals("Case should not affect result count", lowerResults.size, upperResults.size)
         assertEquals("Case should not affect result count", lowerResults.size, mixedResults.size)
-        assertEquals("Top match should be brightness", "brightness", lowerResults.first().id)
+        assertEquals("Top match should be brightness", "brightness", lowerResults.first().item.id)
     }
 
     @Test
     fun testKeywordSearch() {
         // Redact tool should be found when searching for privacy, blur, or mosaic
-        val privacyResults = ToolSearchCatalog.filterTools("privacy")
-        assertTrue("Searching 'privacy' should find redact", privacyResults.any { it.id == "markup_redact" })
+        val privacyResults = filter("privacy")
+        assertTrue("Searching 'privacy' should find redact", privacyResults.any { it.item.id == "markup_redact" })
 
-        val mosaicResults = ToolSearchCatalog.filterTools("mosaic")
-        assertTrue("Searching 'mosaic' should find redact", mosaicResults.any { it.id == "markup_redact" })
+        val mosaicResults = filter("mosaic")
+        assertTrue("Searching 'mosaic' should find redact", mosaicResults.any { it.item.id == "markup_redact" })
 
         // Black and white filters should be found when searching 'bw' or 'black and white'
-        val bwResults = ToolSearchCatalog.filterTools("bw")
-        assertTrue("Searching 'bw' should find Vogue or Onyx", bwResults.any { it.id == "filter_vogue" || it.id == "filter_onyx" })
+        val bwResults = filter("bw")
+        assertTrue("Searching 'bw' should find Vogue or Onyx", bwResults.any { it.item.id == "filter_vogue" || it.item.id == "filter_onyx" })
 
         // Warmth tool should be found when searching 'kelvin'
-        val kelvinResults = ToolSearchCatalog.filterTools("kelvin")
-        assertTrue("Searching 'kelvin' should find warmth", kelvinResults.any { it.id == "warmth" })
+        val kelvinResults = filter("kelvin")
+        assertTrue("Searching 'kelvin' should find warmth", kelvinResults.any { it.item.id == "warmth" })
     }
 
     @Test
     fun testDescriptionSearch() {
-        val results = ToolSearchCatalog.filterTools("lightness or darkness")
-        assertTrue("Should match Brightness description", results.any { it.id == "brightness" })
+        val withBrightnessDescription = localizedTools.map { tool ->
+            if (tool.item.id == "brightness") {
+                tool.copy(description = "lightness or darkness")
+            } else {
+                tool
+            }
+        }
+        val results = filter("lightness or darkness", withBrightnessDescription)
+        assertTrue("Should match Brightness description", results.any { it.item.id == "brightness" })
 
-        val skinResults = ToolSearchCatalog.filterTools("specifically for skin tones")
-        assertTrue("Should match Skin tone description", skinResults.any { it.id == "skin_tone" })
+        val withSkinDescription = localizedTools.map { tool ->
+            if (tool.item.id == "skin_tone") {
+                tool.copy(description = "specifically for skin tones")
+            } else {
+                tool
+            }
+        }
+        val skinResults = filter("specifically for skin tones", withSkinDescription)
+        assertTrue("Should match Skin tone description", skinResults.any { it.item.id == "skin_tone" })
     }
 
     @Test
     fun testTabCategorySearch() {
-        val cropResults = ToolSearchCatalog.filterTools("Crop")
-        assertTrue("Searching 'Crop' should return crop tools", cropResults.any { it.tab == EditorTab.CROP })
+        val cropResults = filter("Crop")
+        assertTrue("Searching 'Crop' should return crop tools", cropResults.any { it.item.tab == EditorTab.CROP })
 
-        val adjustResults = ToolSearchCatalog.filterTools("Adjust")
-        assertTrue("Searching 'Adjust' should return adjust tools", adjustResults.any { it.tab == EditorTab.ADJUST })
+        val adjustResults = filter("Adjust")
+        assertTrue("Searching 'Adjust' should return adjust tools", adjustResults.any { it.item.tab == EditorTab.ADJUST })
 
-        val markupResults = ToolSearchCatalog.filterTools("Markup")
-        assertTrue("Searching 'Markup' should return markup tools", markupResults.any { it.tab == EditorTab.MARKUP })
+        val markupResults = filter("Markup")
+        assertTrue("Searching 'Markup' should return markup tools", markupResults.any { it.item.tab == EditorTab.MARKUP })
     }
 
     @Test
     fun testNonMatchingQueryReturnsEmptyList() {
-        val results = ToolSearchCatalog.filterTools("nonexistent_tool_xyz_12345")
+        val results = filter("nonexistent_tool_xyz_12345")
         assertTrue("Non-matching query should return empty list", results.isEmpty())
     }
 }

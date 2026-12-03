@@ -271,7 +271,7 @@ fun PrivateSpaceScreen(
                                     contentColor = MaterialTheme.colorScheme.onSurface
                                 )
                             ) {
-                                Icon(ImageVector.vectorResource(R.drawable.ic_ms_arrow_back), contentDescription = "Back")
+                                Icon(ImageVector.vectorResource(R.drawable.ic_ms_arrow_back), contentDescription = stringResource(R.string.action_back))
                             }
                         }
                     }
@@ -297,7 +297,7 @@ fun PrivateSpaceScreen(
                                 label = "vaultTitle"
                             ) { (selecting, count) ->
                                 Text(
-                                    text = if (selecting) "$count Selected" else "Private Space",
+                                    text = if (selecting) stringResource(R.string.selected_count, count) else stringResource(R.string.vault_private_space),
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
@@ -357,7 +357,7 @@ fun PrivateSpaceScreen(
                                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                     ) {
-                                        Icon(ImageVector.vectorResource(R.drawable.ic_ms_more_vert), contentDescription = "Options", modifier = Modifier.size(18.dp))
+                                        Icon(ImageVector.vectorResource(R.drawable.ic_ms_more_vert), contentDescription = stringResource(R.string.vault_cd_options), modifier = Modifier.size(18.dp))
                                     }
 
                                     DropdownMenu(
@@ -421,13 +421,13 @@ fun PrivateSpaceScreen(
                         ) {
                             com.inferno.gallery.ui.components.LayeredToolTile(
                                 icon = ImageVector.vectorResource(R.drawable.ic_ms_visibility),
-                                contentDescription = "Unhide",
-                                label = "Unhide (${selectedIds.size})",
+                                contentDescription = stringResource(R.string.vault_unhide),
+                                label = stringResource(R.string.vault_unhide_count, selectedIds.size),
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     viewModel.unhideMedia(selectedIds.toList())
                                     selectedIds = emptySet()
-                                    Toast.makeText(context, "Restored to gallery", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.vault_restored_toast), Toast.LENGTH_SHORT).show()
                                 },
                                 tileShape = com.inferno.gallery.ui.components.LayeredToolPillDefaults.segmentShape(0, 2),
                                 modifier = Modifier.weight(1f)
@@ -435,14 +435,14 @@ fun PrivateSpaceScreen(
 
                             com.inferno.gallery.ui.components.LayeredToolTile(
                                 icon = ImageVector.vectorResource(R.drawable.ic_ms_delete),
-                                contentDescription = "Delete",
-                                label = "Delete",
+                                contentDescription = stringResource(R.string.action_delete),
+                                label = stringResource(R.string.action_delete),
                                 tint = com.inferno.gallery.ui.theme.LocalHarmonizedColors.current.error,
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     viewModel.deleteFromVault(selectedIds.toList())
                                     selectedIds = emptySet()
-                                    Toast.makeText(context, "Deleted permanently", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.vault_deleted_toast), Toast.LENGTH_SHORT).show()
                                 },
                                 tileShape = com.inferno.gallery.ui.components.LayeredToolPillDefaults.segmentShape(1, 2),
                                 modifier = Modifier.weight(1f)
@@ -469,17 +469,17 @@ fun PrivateSpaceScreen(
                         val isSetup = !isPinConfigured || (isChangingPinMode && setupStage != PinSetupStage.VERIFY_CURRENT_PIN)
 
                         val headerTitle = when {
-                            isChangingPinMode && setupStage == PinSetupStage.VERIFY_CURRENT_PIN -> "Verify Current PIN"
-                            isSetup && setupStage == PinSetupStage.ENTER_NEW_PIN -> if (isChangingPinMode) "Enter New PIN" else "Create Private Space PIN"
-                            isSetup && setupStage == PinSetupStage.CONFIRM_NEW_PIN -> "Confirm Your PIN"
-                            else -> "Private Space"
+                            isChangingPinMode && setupStage == PinSetupStage.VERIFY_CURRENT_PIN -> stringResource(R.string.vault_verify_current_pin)
+                            isSetup && setupStage == PinSetupStage.ENTER_NEW_PIN -> if (isChangingPinMode) stringResource(R.string.vault_enter_new_pin) else stringResource(R.string.vault_create_pin)
+                            isSetup && setupStage == PinSetupStage.CONFIRM_NEW_PIN -> stringResource(R.string.vault_confirm_pin)
+                            else -> stringResource(R.string.vault_private_space)
                         }
 
                         val headerSubtitle = when {
-                            isChangingPinMode && setupStage == PinSetupStage.VERIFY_CURRENT_PIN -> "Enter your current 4-digit PIN to continue"
-                            isSetup && setupStage == PinSetupStage.ENTER_NEW_PIN -> "Enter a 4-digit Master PIN to protect hidden photos"
-                            isSetup && setupStage == PinSetupStage.CONFIRM_NEW_PIN -> "Re-enter your 4-digit PIN to confirm"
-                            else -> "Enter your 4-digit PIN or tap fingerprint"
+                            isChangingPinMode && setupStage == PinSetupStage.VERIFY_CURRENT_PIN -> stringResource(R.string.vault_enter_current_pin_sub)
+                            isSetup && setupStage == PinSetupStage.ENTER_NEW_PIN -> stringResource(R.string.vault_create_pin_sub)
+                            isSetup && setupStage == PinSetupStage.CONFIRM_NEW_PIN -> stringResource(R.string.vault_confirm_pin_sub)
+                            else -> stringResource(R.string.vault_enter_pin_sub)
                         }
 
                         ExpressiveVaultKeypad(
@@ -513,7 +513,7 @@ fun PrivateSpaceScreen(
                                                     firstEnteredPin = ""
                                                     viewModel.vaultAuthManager.unlock()
                                                     enteredPin = ""
-                                                    Toast.makeText(context, "Private Space PIN saved successfully!", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, context.getString(R.string.vault_pin_saved), Toast.LENGTH_SHORT).show()
                                                 } else {
                                                     // Mismatch shake
                                                     coroutineScope.launch {
@@ -525,7 +525,7 @@ fun PrivateSpaceScreen(
                                                         setupStage = PinSetupStage.ENTER_NEW_PIN
                                                         firstEnteredPin = ""
                                                         enteredPin = ""
-                                                        Toast.makeText(context, "PINs did not match, please try again", Toast.LENGTH_SHORT).show()
+                                                        Toast.makeText(context, context.getString(R.string.vault_pin_mismatch), Toast.LENGTH_SHORT).show()
                                                     }
                                                 }
                                             }
@@ -533,7 +533,7 @@ fun PrivateSpaceScreen(
                                             val lockoutSec = viewModel.vaultAuthManager.getRemainingLockoutSeconds(context)
                                             if (lockoutSec > 0) {
                                                 enteredPin = ""
-                                                Toast.makeText(context, "Too many attempts. Try again in ${lockoutSec}s", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, context.getString(R.string.vault_too_many_retry, lockoutSec), Toast.LENGTH_SHORT).show()
                                             } else if (viewModel.vaultAuthManager.verifyPin(context, newPin)) {
                                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                                 if (isChangingPinMode && setupStage == PinSetupStage.VERIFY_CURRENT_PIN) {
@@ -554,7 +554,7 @@ fun PrivateSpaceScreen(
                                                     shakeOffset.animateTo(0f, spring(stiffness = Spring.StiffnessHigh))
                                                     enteredPin = ""
                                                     val newLockout = viewModel.vaultAuthManager.getRemainingLockoutSeconds(context)
-                                                    val msg = if (newLockout > 0) "Too many attempts. Wait ${newLockout}s" else "Incorrect PIN"
+                                                    val msg = if (newLockout > 0) context.getString(R.string.vault_too_many_wait, newLockout) else context.getString(R.string.vault_incorrect_pin)
                                                     Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                                                 }
                                             }
@@ -573,7 +573,7 @@ fun PrivateSpaceScreen(
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     viewModel.vaultAuthManager.authenticateWithBiometrics(
                                         activity = it,
-                                        negativeButtonText = "Cancel",
+                                        negativeButtonText = context.getString(R.string.action_cancel),
                                         onSuccess = { enteredPin = "" },
                                         onNegativeButton = {},
                                         onFailure = {}
@@ -606,7 +606,8 @@ fun PrivateSpaceScreen(
                         }
                     } else {
                         // ── Encrypted Media Grid (Pinch-Zoom + Date Grouping + Drag-Select) ──
-                        val vaultGridEntries = remember<List<VaultGridEntry>>(vaultItems, viewMode, timelineGroupBy) {
+                        val context = LocalContext.current
+    val vaultGridEntries = remember<List<VaultGridEntry>>(vaultItems, viewMode, timelineGroupBy) {
                             if (viewMode == ViewMode.Immersive) {
                                 vaultItems.map { VaultGridEntry.Media(it) }
                             } else {
@@ -614,7 +615,7 @@ fun PrivateSpaceScreen(
                                     var lastHeaderTitle: String? = null
                                     for (item in vaultItems) {
                                         val dateSeconds = item.dateAdded.takeIf { it > 0L } ?: (item.dateHidden / 1000L)
-                                        val title = GalleryViewModel.formatGroupHeader(dateSeconds, timelineGroupBy)
+                                        val title = GalleryViewModel.formatGroupHeader(dateSeconds, timelineGroupBy, context)
                                         if (title != lastHeaderTitle) {
                                             lastHeaderTitle = title
                                             add(VaultGridEntry.Header(id = "${item.id}_$title", title = title))
@@ -777,7 +778,7 @@ fun PrivateSpaceScreen(
                                                         Box(contentAlignment = Alignment.Center) {
                                                             Icon(
                                                                 imageVector = ImageVector.vectorResource(R.drawable.ic_ms_check),
-                                                                contentDescription = "Selected",
+                                                                contentDescription = stringResource(R.string.people_cd_selected),
                                                                 modifier = Modifier.size(15.dp)
                                                             )
                                                         }
@@ -1028,7 +1029,7 @@ private fun VaultMediaViewerDialog(
                                 modifier = Modifier.size(36.dp)
                             )
                             Text(
-                                text = "Unable to decrypt media",
+                                text = stringResource(R.string.vault_unable_decrypt),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.White.copy(alpha = 0.8f)
                             )
@@ -1254,7 +1255,7 @@ private fun VaultMediaViewerDialog(
                                 contentColor = Color.White
                             )
                         ) {
-                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_arrow_back), contentDescription = "Close")
+                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_arrow_back), contentDescription = stringResource(R.string.action_close))
                         }
                         if (items.size > 1) {
                             Surface(
@@ -1284,7 +1285,7 @@ private fun VaultMediaViewerDialog(
                                 contentColor = Color.White
                             )
                         ) {
-                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_visibility), contentDescription = "Unhide")
+                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_visibility), contentDescription = stringResource(R.string.vault_unhide))
                         }
                         FilledTonalIconButton(
                             enabled = !isActionBusy,
@@ -1297,7 +1298,7 @@ private fun VaultMediaViewerDialog(
                                 contentColor = MaterialTheme.colorScheme.error
                             )
                         ) {
-                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_delete), contentDescription = "Delete")
+                            Icon(ImageVector.vectorResource(R.drawable.ic_ms_delete), contentDescription = stringResource(R.string.action_delete))
                         }
                     }
                 }
@@ -1377,7 +1378,7 @@ private fun ExpressiveVaultKeypad(
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             ) {
                 Text(
-                    text = if (setupStage == PinSetupStage.ENTER_NEW_PIN) "Step 1 of 2: Create Master PIN" else "Step 2 of 2: Confirm Master PIN",
+                    text = if (setupStage == PinSetupStage.ENTER_NEW_PIN) stringResource(R.string.vault_step_create) else stringResource(R.string.vault_step_confirm),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
                 )
@@ -1389,7 +1390,7 @@ private fun ExpressiveVaultKeypad(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
             ) {
                 Text(
-                    text = "Your hidden photos and videos stay protected in Private Space on your device and remain available across app updates, data resets, and reinstalls.",
+                    text = stringResource(R.string.vault_protection_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -1459,7 +1460,7 @@ private fun ExpressiveVaultKeypad(
                 if (showBiometricKey) {
                     KeypadActionButton(
                         icon = ImageVector.vectorResource(R.drawable.ic_ms_fingerprint),
-                        contentDescription = "Biometric Auth",
+                        contentDescription = stringResource(R.string.vault_cd_biometric),
                         onClick = onBiometricPress
                     )
                 } else {
@@ -1470,7 +1471,7 @@ private fun ExpressiveVaultKeypad(
 
                 KeypadActionButton(
                     icon = ImageVector.vectorResource(R.drawable.ic_ms_backspace),
-                    contentDescription = "Backspace",
+                    contentDescription = stringResource(R.string.vault_cd_backspace),
                     onClick = onBackspace
                 )
             }
@@ -1584,12 +1585,12 @@ fun VaultPinVerifyDialog(
         if (pin.length == 4) {
             val lockout = vaultAuthManager.getRemainingLockoutSeconds(context)
             if (lockout > 0) {
-                errorMsg = "Too many attempts. Wait ${lockout}s"
+                errorMsg = context.getString(R.string.vault_too_many_wait, lockout)
             } else if (vaultAuthManager.verifyPin(context, pin)) {
                 onVerified()
             } else {
                 val rem = vaultAuthManager.getRemainingLockoutSeconds(context)
-                errorMsg = if (rem > 0) "Too many attempts. Wait ${rem}s" else "Incorrect PIN"
+                errorMsg = if (rem > 0) context.getString(R.string.vault_too_many_wait, rem) else context.getString(R.string.vault_incorrect_pin)
                 pin = ""
             }
         }
@@ -1597,11 +1598,11 @@ fun VaultPinVerifyDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Enter Private Space PIN", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.vault_enter_pin_title), fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Enter your 4-digit Private Space PIN to continue.",
+                    text = stringResource(R.string.vault_enter_pin_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1614,7 +1615,7 @@ fun VaultPinVerifyDialog(
                         }
                     },
                     singleLine = true,
-                    label = { Text("4-digit PIN") },
+                    label = { Text(stringResource(R.string.vault_pin_label)) },
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword,
@@ -1633,12 +1634,12 @@ fun VaultPinVerifyDialog(
                 enabled = pin.length == 4,
                 onClick = attemptVerify
             ) {
-                Text("Verify")
+                Text(stringResource(R.string.vault_verify))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -1677,13 +1678,13 @@ private fun VaultPersistenceBanner(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Survive Clear Data & Reinstalls",
+                    text = stringResource(R.string.vault_persistence_title),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Grant All Files Access so encrypted Private Space items are backed up to .PhotonPrivateSpace.",
+                    text = stringResource(R.string.vault_persistence_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1693,7 +1694,7 @@ private fun VaultPersistenceBanner(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 shape = ShapeFull
             ) {
-                Text("Enable", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
+                Text(stringResource(R.string.vault_enable), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
             }
         }
     }

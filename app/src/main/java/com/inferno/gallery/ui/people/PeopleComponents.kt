@@ -92,14 +92,16 @@ import java.io.File
 fun MergePersonPickerSheet(
     people: List<PersonEntity>,
     currentPersonId: Long,
-    title: String = "Merge into...",
-    subtitle: String = "Select who this person is to combine all photos together.",
+    title: String? = null,
+    subtitle: String? = null,
     similarityScores: Map<Long, Float> = emptyMap(),
     onDismissRequest: () -> Unit,
     onSelectTargetPerson: (PersonEntity) -> Unit,
     onCreateNewPerson: ((String) -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val displayTitle = title ?: stringResource(R.string.people_merge_into)
+    val displaySubtitle = subtitle ?: stringResource(R.string.people_merge_picker_sub)
     var searchQuery by remember { mutableStateOf("") }
     var showCreateNewDialog by remember { mutableStateOf(false) }
 
@@ -158,12 +160,12 @@ fun MergePersonPickerSheet(
                 verticalArrangement = Arrangement.spacedBy(SpacingTokens.S)
             ) {
                 Text(
-                    text = title,
+                    text = displayTitle,
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = subtitle,
+                    text = displaySubtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -173,7 +175,7 @@ fun MergePersonPickerSheet(
                     onValueChange = { searchQuery = it },
                     placeholder = {
                         Text(
-                            text = "Search people...",
+                            text = stringResource(R.string.people_search_people),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )
@@ -191,7 +193,7 @@ fun MergePersonPickerSheet(
                             IconButton(onClick = { searchQuery = "" }) {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(R.drawable.ic_ms_close),
-                                    contentDescription = "Clear search",
+                                    contentDescription = stringResource(R.string.people_cd_clear_search),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(IconSizeTokens.S)
                                 )
@@ -242,7 +244,7 @@ fun MergePersonPickerSheet(
                                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                                         Icon(
                                             imageVector = ImageVector.vectorResource(R.drawable.ic_ms_add),
-                                            contentDescription = "New person",
+                                            contentDescription = stringResource(R.string.people_cd_new_person),
                                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                             modifier = Modifier.size(IconSizeTokens.M)
                                         )
@@ -251,13 +253,13 @@ fun MergePersonPickerSheet(
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "New person...",
+                                        text = stringResource(R.string.people_new_person),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.primary,
                                         maxLines = 1
                                     )
                                     Text(
-                                        text = "Create a separate group with a new name",
+                                        text = stringResource(R.string.people_new_person_sub),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -363,14 +365,14 @@ private fun MergePickerPersonRow(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = person.name ?: "Person #${person.id}",
+                    text = person.name ?: stringResource(R.string.person_fallback_name, person.id),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${person.faceCount} ${if (person.faceCount == 1) "photo" else "photos"}",
+                    text = if (person.faceCount == 1) stringResource(R.string.photo_count_single, person.faceCount) else stringResource(R.string.photo_count_multiple, person.faceCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -438,12 +440,12 @@ fun HideShowFacesSheet(
                 verticalArrangement = Arrangement.spacedBy(SpacingTokens.S)
             ) {
                 Text(
-                    text = "Hide & show faces",
+                    text = stringResource(R.string.people_hide_show_faces),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Faces you hide won't appear in the People album or carousels.",
+                    text = stringResource(R.string.people_hide_faces_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -453,7 +455,7 @@ fun HideShowFacesSheet(
                     onValueChange = { searchQuery = it },
                     placeholder = {
                         Text(
-                            text = "Search people...",
+                            text = stringResource(R.string.people_search_people),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )
@@ -471,7 +473,7 @@ fun HideShowFacesSheet(
                             IconButton(onClick = { searchQuery = "" }) {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(R.drawable.ic_ms_close),
-                                    contentDescription = "Clear search",
+                                    contentDescription = stringResource(R.string.people_cd_clear_search),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(IconSizeTokens.S)
                                 )
@@ -542,14 +544,14 @@ fun HideShowFacesSheet(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = person.name ?: "Person #${person.id}",
+                                    text = person.name ?: stringResource(R.string.person_fallback_name, person.id),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = if (person.isHidden) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f) else MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = if (person.isHidden) "Hidden · ${person.faceCount} photos" else "${person.faceCount} photos",
+                                    text = if (person.isHidden) { if (person.faceCount == 1) stringResource(R.string.people_hidden_photo_count_one, person.faceCount) else stringResource(R.string.people_hidden_photo_count_many, person.faceCount) } else { if (person.faceCount == 1) stringResource(R.string.photo_count_single, person.faceCount) else stringResource(R.string.photo_count_multiple, person.faceCount) },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -619,7 +621,7 @@ fun MergeSuggestionHeroCard(
                 )
                 Spacer(modifier = Modifier.width(SpacingTokens.S))
                 Text(
-                    text = "Same person?",
+                    text = stringResource(R.string.people_same_person),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -628,7 +630,7 @@ fun MergeSuggestionHeroCard(
 
                 if (suggestions.size > 1) {
                     Text(
-                        text = "${safeIndex + 1} of ${suggestions.size}",
+                        text = stringResource(R.string.people_suggestion_index, safeIndex + 1, suggestions.size),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -640,7 +642,7 @@ fun MergeSuggestionHeroCard(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_ms_chevron_right),
-                            contentDescription = "Previous suggestion",
+                            contentDescription = stringResource(R.string.people_cd_prev_suggestion),
                             tint = if (safeIndex > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                             modifier = Modifier
                                 .size(IconSizeTokens.M)
@@ -654,7 +656,7 @@ fun MergeSuggestionHeroCard(
                     ) {
                         Icon(
                             imageVector = ImageVector.vectorResource(R.drawable.ic_ms_chevron_right),
-                            contentDescription = "Next suggestion",
+                            contentDescription = stringResource(R.string.people_cd_next_suggestion),
                             tint = if (safeIndex < suggestions.lastIndex) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                             modifier = Modifier.size(IconSizeTokens.M)
                         )
@@ -668,7 +670,7 @@ fun MergeSuggestionHeroCard(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_ms_close),
-                        contentDescription = "Close suggestions",
+                        contentDescription = stringResource(R.string.people_cd_close_suggestions),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(IconSizeTokens.M)
                     )
@@ -707,7 +709,7 @@ fun MergeSuggestionHeroCard(
                             modifier = Modifier.size(IconSizeTokens.S)
                         )
                         Text(
-                            text = "$similarityPct% match",
+                            text = stringResource(R.string.people_match_percent, similarityPct),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
@@ -740,7 +742,7 @@ fun MergeSuggestionHeroCard(
                     )
                     Spacer(modifier = Modifier.width(SpacingTokens.XS))
                     Text(
-                        text = "Different",
+                        text = stringResource(R.string.people_different),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -761,7 +763,7 @@ fun MergeSuggestionHeroCard(
                     )
                     Spacer(modifier = Modifier.width(SpacingTokens.XS))
                     Text(
-                        text = "Yes, Merge",
+                        text = stringResource(R.string.people_yes_merge),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -874,7 +876,7 @@ private fun PersonAvatarColumn(
         Spacer(modifier = Modifier.height(SpacingTokens.XS))
 
         Text(
-            text = person.name ?: "Person #${person.id}",
+            text = person.name ?: stringResource(R.string.person_fallback_name, person.id),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -930,12 +932,12 @@ fun FeaturePhotoPickerSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Change feature photo",
+                        text = stringResource(R.string.people_change_feature_photo),
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (!person.name.isNullOrBlank()) "Choose a photo to represent ${person.name}" else "Choose a photo to represent this person",
+                        text = if (!person.name.isNullOrBlank()) stringResource(R.string.people_choose_represent_named, person.name) else stringResource(R.string.people_choose_represent_unnamed),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -949,7 +951,7 @@ fun FeaturePhotoPickerSheet(
                 ) {
                     Icon(
                         imageVector = ImageVector.vectorResource(R.drawable.ic_ms_close),
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.action_close),
                         modifier = Modifier.size(IconSizeTokens.M)
                     )
                 }
@@ -963,7 +965,7 @@ fun FeaturePhotoPickerSheet(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No photos found for this person",
+                        text = stringResource(R.string.people_no_photos_found),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1023,7 +1025,7 @@ fun FeaturePhotoPickerSheet(
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
                                                 imageVector = ImageVector.vectorResource(R.drawable.ic_ms_check),
-                                                contentDescription = "Current feature photo",
+                                                contentDescription = stringResource(R.string.people_cd_current_feature),
                                                 tint = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.size(16.dp)
                                             )
@@ -1043,7 +1045,7 @@ fun FeaturePhotoPickerSheet(
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
                                                 imageVector = ImageVector.vectorResource(R.drawable.ic_ms_play_arrow),
-                                                contentDescription = "Video",
+                                                contentDescription = stringResource(R.string.picker_video_cd),
                                                 tint = MaterialTheme.colorScheme.surfaceContainerLowest,
                                                 modifier = Modifier.size(IconSizeTokens.S)
                                             )
