@@ -685,7 +685,7 @@ fun DuplicateCleanerScreen(
                                 onInspect = { item, isKeep ->
                                     inspectingPhoto = InspectPhotoTarget(
                                         item = item,
-                                        badge = if (isKeep) stringResource(R.string.cleaner_badge_original_copy) else stringResource(R.string.cleaner_badge_exact_copy)
+                                        badge = if (isKeep) context.getString(R.string.cleaner_badge_original_copy) else context.getString(R.string.cleaner_badge_exact_copy)
                                     )
                                 }
                             )
@@ -715,7 +715,7 @@ fun DuplicateCleanerScreen(
                                         item = entry.item,
                                         pixelCount = entry.pixelCount,
                                         sharpness = entry.sharpness,
-                                        badge = stringResource(R.string.cleaner_badge_low_sharpness)
+                                        badge = context.getString(R.string.cleaner_badge_low_sharpness)
                                     )
                                 }
                             )
@@ -738,7 +738,7 @@ fun DuplicateCleanerScreen(
                     item = entry.item,
                     pixelCount = entry.pixelCount,
                     sharpness = entry.sharpness,
-                    badge = if (entry.isBestShot) stringResource(R.string.cleaner_badge_best_shot) else null
+                    badge = if (entry.isBestShot) context.getString(R.string.cleaner_badge_best_shot) else null
                 )
             },
             onDismiss = { comparingGroup = null }

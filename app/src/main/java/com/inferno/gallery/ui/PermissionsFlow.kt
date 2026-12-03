@@ -1711,12 +1711,13 @@ private fun SetupAiPage(
 private fun SmartSearchLoopPreviewCard(
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    val modes = remember {
+    val modes = remember(context) {
         listOf(
-            Triple(stringResource(R.string.onboarding_preview_people), stringResource(R.string.onboarding_preview_person_name), R.drawable.ic_ms_person),
-            Triple(stringResource(R.string.onboarding_preview_text_ocr), stringResource(R.string.onboarding_preview_wifi), R.drawable.ic_ms_text_fields),
-            Triple(stringResource(R.string.onboarding_preview_scenes), stringResource(R.string.onboarding_preview_sunset), R.drawable.ic_ms_search_sparkle)
+            Triple(context.getString(R.string.onboarding_preview_people), context.getString(R.string.onboarding_preview_person_name), R.drawable.ic_ms_person),
+            Triple(context.getString(R.string.onboarding_preview_text_ocr), context.getString(R.string.onboarding_preview_wifi), R.drawable.ic_ms_text_fields),
+            Triple(context.getString(R.string.onboarding_preview_scenes), context.getString(R.string.onboarding_preview_sunset), R.drawable.ic_ms_search_sparkle)
         )
     }
 

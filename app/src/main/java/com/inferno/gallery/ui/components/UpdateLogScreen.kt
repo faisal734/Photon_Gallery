@@ -600,7 +600,7 @@ private fun PendingUpdateTimelineItem(
                                     .background(MaterialTheme.colorScheme.tertiary)
                             )
                             Text(
-                                text = stringResource(changeRes),
+                                text = change,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

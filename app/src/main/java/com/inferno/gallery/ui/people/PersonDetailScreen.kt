@@ -353,7 +353,7 @@ fun PersonDetailScreen(
             onSelectTargetPerson = { target ->
                 showMovePhotosPicker = false
                 val count = selectedMediaIds.size
-                val targetName = target.name ?: stringResource(R.string.person_fallback_name, target.id)
+                val targetName = target.name ?: context.getString(R.string.person_fallback_name, target.id)
                 viewModel.moveMediaToPerson(
                     sourcePersonId = personId,
                     targetPersonId = target.id,
