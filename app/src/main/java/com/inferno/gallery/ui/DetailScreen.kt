@@ -217,6 +217,7 @@ fun DetailScreen(
     val viewerToolbarActions by viewModel.viewerToolbarActions.collectAsState()
 
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
     val resources = androidx.compose.ui.platform.LocalResources.current
     val settingsRepo = viewModel.settingsRepository
     // Matches the size bucket the grid used for this item, so the placeholder key resolves.
@@ -2428,10 +2429,10 @@ fun DetailScreen(
                             val raw = resolveDisplayDateSeconds(currentItem.dateAdded, currentItem.dateModified)
                             if (raw > 1_000_000_000_000L) raw else raw * 1000L
                         }
-                        val formattedDate = remember(timestamp, context) {
+                        val formattedDate = remember(timestamp, configuration) {
                             java.text.SimpleDateFormat(
                                 "MMMM d, yyyy  h:mm a",
-                                context.resources.configuration.locales[0] ?: java.util.Locale.getDefault()
+                                configuration.locales[0] ?: java.util.Locale.getDefault()
                             ).format(java.util.Date(timestamp))
                         }
 

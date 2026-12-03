@@ -871,9 +871,9 @@
     <string name="setting_media_viewer_playback_title">Media Viewer &amp; Playback</string>
     <string name="settings_folders_excluded_one">%1$d folder excluded</string>
     <string name="settings_folders_excluded_many">%1$d folders excluded</string>
-    <string name="settings_scale_compact">70% Compact</string>
-    <string name="settings_scale_default">100% Default</string>
-    <string name="settings_scale_large">150% Large</string>
+    <string name="settings_scale_compact" formatted="false">70% Compact</string>
+    <string name="settings_scale_default" formatted="false">100% Default</string>
+    <string name="settings_scale_large" formatted="false">150% Large</string>
     <string name="settings_cols_dp">%1$d col · %2$ddp</string>
     <string name="settings_percent_scale">%1$d%% • %2$s</string>
     <string name="map_summary_photos">%1$d photos</string>
@@ -1980,7 +1980,7 @@ You will not be able to scan or cluster new faces until you download it again. E
     <string name="search_filter_document_type">Document type</string>
     <string name="search_filter_together_in_photo">Together in photo</string>
     <string name="search_filter_person">Person</string>
-    <string name="search_filter_person_numbered">Person #%1$s</string>
+    <string name="search_filter_person_numbered">Person #%1$d</string>
     <string name="search_filter_show_results">Show results</string>
     <string name="search_filter_any">Any</string>
     <string name="search_filter_album">Album</string>

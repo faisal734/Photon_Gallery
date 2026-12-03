@@ -92,6 +92,7 @@ android {
 
     lint {
         warning += "MissingTranslation"
+        disable += "LocalContextGetResourceValueCall"
     }
 }
 

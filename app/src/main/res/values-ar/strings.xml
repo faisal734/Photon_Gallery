@@ -850,9 +850,9 @@
     <string name="setting_media_viewer_playback_title">عارض الوسائط والتشغيل</string>
     <string name="settings_folders_excluded_one">%1$d مجلد مستبعد</string>
     <string name="settings_folders_excluded_many">%1$d مجلدات مستبعدة</string>
-    <string name="settings_scale_compact">70% مضغوط</string>
-    <string name="settings_scale_default">100% افتراضي</string>
-    <string name="settings_scale_large">150% كبير</string>
+    <string name="settings_scale_compact" formatted="false">70% مضغوط</string>
+    <string name="settings_scale_default" formatted="false">100% افتراضي</string>
+    <string name="settings_scale_large" formatted="false">150% كبير</string>
     <string name="settings_cols_dp">%1$d عمود · %2$ddp</string>
     <string name="settings_percent_scale">%1$d%% • %2$s</string>
     <string name="map_summary_photos">%1$d صورة</string>
@@ -1946,7 +1946,7 @@
     <string name="search_filter_document_type">نوع المستند</string>
     <string name="search_filter_together_in_photo">معًا في الصورة</string>
     <string name="search_filter_person">شخص</string>
-    <string name="search_filter_person_numbered">شخص #%1$s</string>
+    <string name="search_filter_person_numbered">شخص #%1$d</string>
     <string name="search_filter_show_results">عرض النتائج</string>
     <string name="search_filter_any">الكل</string>
     <string name="search_filter_album">ألبوم</string>
